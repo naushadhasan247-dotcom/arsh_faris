@@ -77,9 +77,10 @@ public class MainActivity extends Activity {
                 Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT)
                         .addCategory(Intent.CATEGORY_OPENABLE)
                         .setType("*/*");
-                String[] accepted = params.getAcceptTypes();
-                if (accepted != null && accepted.length > 0) {
-                    pick.putExtra(Intent.EXTRA_MIME_TYPES, accepted);
+                // Always allow every file type: HTML accept values like ".zip" are not MIME types
+                // and would grey out files in the Android picker.
+                if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                    pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 }
                 try {
                     startActivityForResult(pick, PICK_ZIP);
@@ -125,7 +126,17 @@ public class MainActivity extends Activity {
         super.onActivityResult(request, result, data);
         Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
         if (request == PICK_ZIP && fileCallback != null) {
-            fileCallback.onReceiveValue(uri == null ? null : new Uri[]{uri});
+            Uri[] picked = null;
+            if (result == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    int n = data.getClipData().getItemCount();
+                    picked = new Uri[n];
+                    for (int i = 0; i < n; i++) picked[i] = data.getClipData().getItemAt(i).getUri();
+                } else if (uri != null) {
+                    picked = new Uri[]{uri};
+                }
+            }
+            fileCallback.onReceiveValue(picked);
             fileCallback = null;
         } else if (request == VOICE) {
             ArrayList<String> heard = result == RESULT_OK && data != null
