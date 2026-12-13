@@ -140,10 +140,10 @@ main{gap:16px;padding:16px;align-items:start}.card{background:linear-gradient(14
       <label style="margin:0;display:flex;gap:6px;align-items:center"><input id="talk" type="checkbox" style="width:auto">🗣️ Baat cheet mode</label>
       <select id="voice" aria-label="Aawaz chuno" style="width:auto"><option>Kore</option><option>Puck</option><option>Charon</option><option>Aoede</option><option>Fenrir</option><option>Leda</option><option>Zephyr</option><option>Orus</option></select>
     </div>
-    <div class="row"><button id="mic" aria-label="Bol kar likho">🎤</button><label class="btn" for="shotfile" aria-label="Photo upload" style="margin:0;color:var(--txt);font-size:18px">🖼️</label><input id="shotfile" type="file" accept="image/*" hidden><button id="wand" aria-label="Prompt behtar karo">✨</button><button class="gold" id="send">Send</button><button id="stop" disabled>Stop</button><button id="undo" disabled>Undo</button></div>
+    <div class="row"><button id="mic" aria-label="Bol kar likho">🎤</button><label class="btn" for="shotfile" aria-label="Photo upload" style="margin:0;color:var(--txt);font-size:18px">🖼️</label><input id="shotfile" type="file" accept="*/*" multiple hidden><button id="wand" aria-label="Prompt behtar karo">✨</button><button class="gold" id="send">Send</button><button id="stop" disabled>Stop</button><button id="undo" disabled>Undo</button></div>
   </div>
   <div class="tab" id="files">
-    <div class="row"><label class="btn" for="zip" style="margin:0;color:var(--txt);font-size:14px">ZIP upload</label><input id="zip" type="file" accept=".zip" hidden><button id="dl">ZIP download</button><button id="clear">Sab hatao</button></div>
+    <div class="row"><label class="btn" for="zip" style="margin:0;color:var(--txt);font-size:14px">ZIP upload</label><input id="zip" type="file" accept="*/*" multiple hidden><button id="dl">ZIP download</button><button id="clear">Sab hatao</button></div>
     <p><small id="zipinfo">ZIP daalte hi apne aap unzip ho jayegi.</small></p>
     <div class="row"><button class="gold" id="zippush" hidden>GitHub par push karo ↑</button></div>
     <label for="pick">File</label><select id="pick"></select>
@@ -367,25 +367,54 @@ $('code').oninput=()=>{files.set($('pick').value,$('code').value);saveProject();
 $('newfile').onclick=()=>{const p=(prompt('File ka naam','index.html')||'').trim();if(!safe(p))return;if(!files.has(p))files.set(p,'');refresh(p)};
 $('delfile').onclick=()=>{const p=$('pick').value;if(p&&confirm(p+' delete karein?')){files.delete(p);refresh()}};
 $('clear').onclick=()=>{if(confirm('Sab files hatayein?')){files.clear();refresh()}};
-$('zip').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  try{
-    const z=await JSZip.loadAsync(f);
-    let list=Object.values(z.files).filter(x=>!x.dir&&!/(^|\/)(node_modules|\.git|__MACOSX)\//.test(x.name)&&!x.name.endsWith('.DS_Store'));
-    const zipPaths=list.map(x=>x.name.replace(/\\/g,'/'));
-    const roots=new Set(zipPaths.map(x=>x.split('/')[0]));
-    const onlyWrapper=roots.size===1&&zipPaths.every(x=>x.includes('/'))&&!['.github','.git'].includes([...roots][0]);
-    const root=onlyWrapper?[...roots][0]+'/':'';
-    const strip=root.length;
-    const next=new Map(), skipped=[];
-    for(const x of list){
-      const p=x.name.slice(strip);
-      if(!safe(p)||SECRET.test(p)){skipped.push(p);continue}
-      const b=await x.async('uint8array');
-      next.set(p,TEXT.test(p)&&!b.includes(0)?dec.decode(b):b);
+/* shared upload helpers: .zip unzip + loose files (used by Files/ZIP tab and AI Chat attach) */
+const isZipFile=f=>/\.zip$/i.test(f.name)||/zip/i.test(f.type||'');
+async function readZipMap(f){
+  const z=await JSZip.loadAsync(f);
+  let list=Object.values(z.files).filter(x=>!x.dir&&!/(^|\/)(node_modules|\.git|__MACOSX)\//.test(x.name)&&!x.name.endsWith('.DS_Store'));
+  const zipPaths=list.map(x=>x.name.replace(/\\/g,'/'));
+  const roots=new Set(zipPaths.map(x=>x.split('/')[0]));
+  const onlyWrapper=roots.size===1&&zipPaths.every(x=>x.includes('/'))&&!['.github','.git'].includes([...roots][0]);
+  const root=onlyWrapper?[...roots][0]+'/':'';
+  const strip=root.length;
+  const next=new Map(), skipped=[];
+  for(const x of list){
+    const p=x.name.slice(strip);
+    if(!safe(p)||SECRET.test(p)){skipped.push(p);continue}
+    const b=await x.async('uint8array');
+    next.set(p,TEXT.test(p)&&!b.includes(0)?dec.decode(b):b);
+  }
+  return {map:next,skipped};
+}
+async function readLooseFile(f){
+  const b=new Uint8Array(await f.arrayBuffer());
+  return TEXT.test(f.name)&&!b.includes(0)?dec.decode(b):b;
+}
+/* adds many picked files into the workspace; returns a short report */
+async function addPickedFiles(list,{replaceOnSingleZip=false}={}){
+  list=[...list];const skipped=[];let added=0,fromZip=0;
+  if(replaceOnSingleZip&&list.length===1&&isZipFile(list[0])){
+    const r=await readZipMap(list[0]);files=r.map;
+    return {added:files.size,fromZip:files.size,skipped:r.skipped,replaced:true};
+  }
+  for(const f of list){
+    if(isZipFile(f)){
+      const r=await readZipMap(f);
+      r.map.forEach((v,k)=>{files.set(k,v);fromZip++;added++});skipped.push(...r.skipped);
+    }else{
+      const name=f.name;
+      if(!safe(name)||SECRET.test(name)){skipped.push(name);continue}
+      files.set(name,await readLooseFile(f));added++;
     }
-    files=next;$('zippush').hidden=!files.size;refresh(files.has('index.html')?'index.html':undefined);
-    $('zipinfo').textContent=files.size+' files unzip ho gayi.'+(skipped.length?' Secret/unsafe files chhod di: '+skipped.join(', '):'');
+  }
+  return {added,fromZip,skipped,replaced:false};
+}
+$('zip').onchange=async e=>{
+  const picked=[...e.target.files];if(!picked.length)return;
+  try{
+    const r=await addPickedFiles(picked,{replaceOnSingleZip:true});
+    $('zippush').hidden=!files.size;refresh(files.has('index.html')?'index.html':undefined);
+    $('zipinfo').textContent=(r.replaced?r.added+' files unzip ho gayi.':r.added+' files add ho gayi ('+picked.length+' chuni hui, ZIP unzip ho kar).')+(r.skipped.length?' Secret/unsafe files chhod di: '+r.skipped.join(', '):'');
   }catch(err){$('zipinfo').textContent='ZIP nahi khuli: '+err.message}
   e.target.value='';
 };
@@ -568,12 +597,24 @@ let shot=null;
 function setShot(u){shot=u;$('shotbox').hidden=!u;if(u)$('shotimg').src=u;$('shotfile').value=''}
 const loadImage=file=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>no(Error('Photo nahi khuli'));i.src=u});
 $('shotfile').onchange=async()=>{
-  const f=$('shotfile').files[0];if(!f)return;
+  const picked=[...$('shotfile').files];if(!picked.length)return;
+  const imgs=picked.filter(f=>/^image\//.test(f.type)||/\.(png|jpe?g|webp|gif|bmp|heic)$/i.test(f.name));
+  const others=picked.filter(f=>!imgs.includes(f));
   try{
-    const i=await loadImage(f), k=Math.min(1,1280/Math.max(i.width,i.height)), c=document.createElement('canvas');
-    c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
-    setShot(c.toDataURL('image/jpeg',0.85));
+    if(imgs.length){
+      const i=await loadImage(imgs[0]), k=Math.min(1,1280/Math.max(i.width,i.height)), c=document.createElement('canvas');
+      c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+      setShot(c.toDataURL('image/jpeg',0.85));
+    }
+    if(others.length){
+      history=new Map(files);$('undo').disabled=false;
+      const r=await addPickedFiles(others);
+      $('zippush').hidden=!files.size;refresh(files.has('index.html')?'index.html':undefined);
+      say('📎 '+r.added+' file(s) AI ke liye attach ho gayi: '+others.map(f=>f.name).join(', ')+(r.skipped.length?'\nChhod di: '+r.skipped.join(', '):''));
+    }
+    if(imgs.length>1)say('🖼️ Ek baar mein AI ko 1 photo jaati hai, pehli photo li gayi.','err');
   }catch(e){say(e.message,'err')}
+  $('shotfile').value='';
 };
 $('shotx').onclick=()=>setShot(null);
 
