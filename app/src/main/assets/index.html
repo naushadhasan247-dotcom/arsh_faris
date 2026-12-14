@@ -115,6 +115,29 @@ main{gap:16px;padding:16px;align-items:start}.card{background:linear-gradient(14
 @media(max-width:440px){.lab-grid{grid-template-columns:1fr}.lab-feature p{min-height:0}.lab-toolbar{align-items:flex-start;flex-direction:column}.lab-toolbar button{width:100%}}
 </style>
 
+<style id="nativeforge-v11-responsive">
+/* NativeForge v11: responsive preview shell + viewport anchoring */
+html,body{max-width:100%;overflow-x:hidden}main>section,.card,.tab{min-width:0;max-width:100%}iframe{max-width:100%}
+#preview-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:12px 0 8px}#preview-tools select{width:auto;min-width:125px;max-width:100%;flex:1}#preview-tools button{min-height:36px;padding:0 11px;font-size:11px}
+.phone{width:min(100%,390px);max-width:100%;height: min( min(76vh,780px), calc(100dvh - 190px));min-height:360px;aspect-ratio:9/19.5;padding:7px;margin:10px auto 4px;overflow:hidden;display:flex;flex-direction:column}
+.phone iframe{width:100%;height:100%;min-height:0;flex:1;display:block;max-width:100%;border:0;overflow:hidden}#view{height:100%!important;min-height:0!important}
+#native{height:100%;min-height:0!important;flex:1}
+#zip-summary{margin:10px 0;padding:12px;border:1px solid rgba(129,140,248,.25);border-radius:15px;background:linear-gradient(145deg,#171728,#101018);font-size:12px;overflow-wrap:anywhere}#zip-summary ul{margin:6px 0;padding-left:18px;max-height:130px;overflow:auto}
+#inspect-hint{font-size:11px;color:#c4b5fd;min-height:18px}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr);padding:10px}.phone{width:min(100%,350px);height:min(72dvh,700px);min-height:400px}#view{height:100%;min-height:0}#native{height:100%}}
+@media(max-width:380px){.phone{width:100%;height:68dvh;min-height:360px;border-radius:30px;padding:5px}.phone iframe{border-radius:24px}#preview-tools select{min-width:105px}}
+</style>
+<style id="nativeforge-v12-multi-key">
+#multi-key-manager{margin:0 0 18px;padding:14px;border:1px solid rgba(129,140,248,.24);border-radius:18px;background:linear-gradient(145deg,#171725,#101018)}
+.key-manager-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.key-manager-head h2{margin:0 0 5px}.key-manager-head p,.key-security-note{font-size:11px;line-height:1.5;color:#a1a1b2;margin:0 0 12px}
+.key-count,.key-status{font-size:10px;border-radius:999px;padding:5px 8px;background:#10b98118;color:#6ee7b7;white-space:nowrap}
+#provider-key-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.provider-key-card{min-width:0;padding:11px;border:1px solid var(--line);border-radius:14px;background:#0c0c13}
+.provider-key-card h3{font-size:13px;margin:0 0 9px}.key-add-row{display:flex;gap:6px;align-items:center}.key-add-row input{min-width:0;flex:1;width:100%;font-size:11px}.key-add-row button{white-space:nowrap;font-size:10px;padding:0 9px;min-height:36px}
+.saved-key-list{display:grid;gap:6px;margin-top:9px}.saved-key{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:7px;border:1px solid var(--line);border-radius:10px;font-size:10px;min-width:0}.saved-key-main{display:flex;align-items:center;gap:6px;min-width:0}.saved-key-main span:first-child{font-weight:700;white-space:nowrap}.saved-key-main code{color:#a1a1b2;overflow:hidden;text-overflow:ellipsis}.saved-key-actions{display:flex;gap:4px;flex:none}.saved-key-actions button{font-size:9px;padding:4px 6px;min-height:26px}.saved-key.active{border-color:#10b98166}.key-status.off{color:#fbbf24;background:#f59e0b18}
+.model-picker{margin-top:9px}.model-picker label{display:block;margin-bottom:5px;font-size:11px;color:#a5b4fc}.model-picker input{width:100%}
+#gemini_api_key,#openrouter_api_key,#cohere_api_key,#groq_api_key,#grok_api_key,#mistral_api_key,#other_api_key,#gemini-extra{display:none!important}
+@media(max-width:520px){#provider-key-lists{grid-template-columns:1fr}.key-manager-head{flex-direction:column}.key-add-row button{font-size:9px}}
+</style>
 </head>
 <body>
 <header><span>⚡ Native<b>Forge</b></span><small id="count">0 files</small></header>
@@ -134,6 +157,7 @@ main{gap:16px;padding:16px;align-items:start}.card{background:linear-gradient(14
     <label for="provider">AI model (🟢 = key saved)</label>
     <select id="provider"></select>
     <div id="shotbox" class="row" hidden><img id="shotimg" alt="Chuni hui photo" style="height:72px;border-radius:10px"><button id="shotx">✕</button></div>
+    <div class="model-picker"><label for="model-selector">Search / choose model</label><input id="model-selector" list="model-options" autocomplete="off" placeholder="Type model name or provider…"><datalist id="model-options"></datalist><input id="custom-model-id" autocomplete="off" placeholder="Custom Model ID" hidden></div>
     <textarea id="prompt" rows="3" aria-label="Message" placeholder="Message…" style="margin-top:8px"></textarea>
     <div class="row" style="align-items:center">
       <label style="margin:0;display:flex;gap:6px;align-items:center"><input id="speak" type="checkbox" style="width:auto">🔊 Aawaz mein jawab</label>
@@ -185,6 +209,16 @@ main{gap:16px;padding:16px;align-items:start}.card{background:linear-gradient(14
     <p><small id="runurl" style="user-select:all;overflow-wrap:anywhere"></small></p>
   </div>
   <div class="tab" id="keys">
+    <section id="multi-key-manager" class="key-manager">
+      <div class="key-manager-head"><div><h2>Multi-Key API Manager</h2><p>Unlimited keys per provider. Add, activate, pause, or delete keys.</p></div><span class="key-count" id="total-key-count">0 keys</span></div>
+      <div id="provider-key-lists">
+        <section class="provider-key-card"><h3>Google Gemini</h3><div class="key-add-row"><input type="password" data-new-key="gemini" placeholder="Paste Gemini API key"><button type="button" data-add-key="gemini">＋ Add Key</button></div><div class="saved-key-list" id="saved-keys-gemini"></div></section>
+        <section class="provider-key-card"><h3>OpenRouter</h3><div class="key-add-row"><input type="password" data-new-key="openrouter" placeholder="Paste OpenRouter API key"><button type="button" data-add-key="openrouter">＋ Add Key</button></div><div class="saved-key-list" id="saved-keys-openrouter"></div></section>
+        <section class="provider-key-card"><h3>Cohere</h3><div class="key-add-row"><input type="password" data-new-key="cohere" placeholder="Paste Cohere API key"><button type="button" data-add-key="cohere">＋ Add Key</button></div><div class="saved-key-list" id="saved-keys-cohere"></div></section>
+        <section class="provider-key-card"><h3>Groq</h3><div class="key-add-row"><input type="password" data-new-key="groq" placeholder="Paste Groq API key"><button type="button" data-add-key="groq">＋ Add Key</button></div><div class="saved-key-list" id="saved-keys-groq"></div></section>
+      </div>
+      <p class="key-security-note">Keys persist on this device only when “remember keys” is enabled. For shared or production deployments, use a secure server-side secrets vault.</p>
+    </section>
     <h2>GitHub Connection</h2>
     <label for="github_pat">GitHub Personal Access Token (repo + workflow permissions)</label><input id="github_pat" type="password" autocomplete="off" placeholder="ghp_…">
     <p><small>Save / Apply दबाने पर यह token local storage में केवल तभी रहेगा जब “Is phone par keys yaad rakho” enabled हो.</small></p>
@@ -192,10 +226,17 @@ main{gap:16px;padding:16px;align-items:start}.card{background:linear-gradient(14
     <label for="gemini_api_key">Gemini API key</label><input id="gemini_api_key" type="password" autocomplete="off">
     <label for="gemini_model">Gemini model</label><input id="gemini_model" list="gemini_list" placeholder="Models load karke chuno" autocapitalize="off"><datalist id="gemini_list"></datalist>
     <div class="row"><button data-load="gemini">Gemini models load karo</button></div>
+    <label for="gemini-extra">Additional Gemini keys (one per line)</label><textarea id="gemini-extra" rows="3" autocomplete="off" placeholder="Paste additional Google AI Studio keys, one per line"></textarea>
+    <p><small>429 / quota response par next configured Gemini key try hogi; keys are only remembered when the existing remember-keys option is enabled.</small></p>
     <h2 style="margin-top:20px">Additional AI Providers</h2>
     <label for="openrouter_api_key">OpenRouter API Key</label><input id="openrouter_api_key" type="password" autocomplete="off">
     <label for="openrouter_model">OpenRouter model ID</label><input id="openrouter_model" list="openrouter_list" autocapitalize="off"><datalist id="openrouter_list"><option value="~anthropic/claude-sonnet-latest"><option value="deepseek/deepseek-r1"></datalist>
     <div class="row"><button data-load="openrouter">OpenRouter models load karo</button></div>
+    <h2 style="margin-top:18px">Cohere Command</h2>
+    <label for="cohere_api_key">Cohere API Key</label><input id="cohere_api_key" type="password" autocomplete="off">
+    <label for="cohere_model">Cohere model</label><input id="cohere_model" list="cohere_list" value="command-a-03-2025" autocapitalize="off"><datalist id="cohere_list"><option value="command-a-03-2025"><option value="command-r-plus"></datalist>
+    <p><small>OpenAI-compatible endpoint: Cohere Compatibility API.</small></p>
+    <input id="groq_api_key" type="password" autocomplete="off" hidden>
     <label for="grok_api_key">Grok (xAI) API Key</label><input id="grok_api_key" type="password" autocomplete="off">
     <label for="grok_model">Grok model ID</label><input id="grok_model" list="grok_list" autocapitalize="off"><datalist id="grok_list"><option value="grok-4.3"></datalist>
     <div class="row"><button data-load="grok">Grok models load karo</button></div>
@@ -323,6 +364,8 @@ main{gap:16px;padding:16px;align-items:start}.card{background:linear-gradient(14
   <div class="preview-switch"><button id="mweb" class="on">⚡ Instant Preview</button><button id="mreal">📱 Real Android (Appetize)</button></div>
   <div class="row"><button id="make-preview">Generate Interactive Live Preview</button></div>
   <p id="nstat" hidden><small>Push karo, ya "Real app" dobara dabao.</small></p>
+  <div id="preview-tools"><select id="device-size" aria-label="Preview device size"><option value="compact">Compact Phone</option><option value="standard" selected>Standard Android</option><option value="large">Large Pro</option></select><select id="screen-jump" aria-label="Jump to screen"><option value="">All detected screens</option></select><button id="inspect-toggle" type="button">Inspect / Edit: OFF</button></div><div id="inspect-hint" aria-live="polite">Preview ready · select Inspect / Edit to choose an element.</div>
+  <div id="zip-summary" hidden></div>
   <div class="phone">
     <iframe id="view" sandbox="allow-scripts allow-forms allow-modals" title="Web preview"></iframe>
     <iframe id="native" hidden title="Real app on Appetize" allow="autoplay; clipboard-write"></iframe>
@@ -414,6 +457,8 @@ $('zip').onchange=async e=>{
   try{
     const r=await addPickedFiles(picked,{replaceOnSingleZip:true});
     $('zippush').hidden=!files.size;refresh(files.has('index.html')?'index.html':undefined);
+    const scan=scanAndroidProject();renderZipSummary(scan);
+    if(scan.android){generateAndroidPreview(true);mode(false);if(providerCandidates().length)Promise.resolve().then(()=>generate('Analyze this imported Android ZIP using every available layout, Compose screen, MainActivity/navigation source, colors.xml and strings.xml. Update ONLY preview.html to provide the closest source-grounded interactive screen reconstruction, with matching screen navigation, working controls and responsive top/middle/bottom anchoring. Preserve every native source and integration. Clearly avoid inventing screens or claiming pixel-perfect runtime parity.'))}
     $('zipinfo').textContent=(r.replaced?r.added+' files unzip ho gayi.':r.added+' files add ho gayi ('+picked.length+' chuni hui, ZIP unzip ho kar).')+(r.skipped.length?' Secret/unsafe files chhod di: '+r.skipped.join(', '):'');
   }catch(err){$('zipinfo').textContent='ZIP nahi khuli: '+err.message}
   e.target.value='';
@@ -433,35 +478,57 @@ $('dl').onclick=async()=>{
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const bytes=v=>typeof v==='string'?enc.encode(v):v;
 
+function scanAndroidProject(){
+  const paths=[...files.keys()];
+  const layouts=paths.filter(p=>/^(.+\/)?src\/main\/res\/layout[^/]*\/[^/]+\.xml$/i.test(p));
+  const compose=paths.filter(p=>/\.(kt|java)$/i.test(p)&&typeof files.get(p)==='string'&&/(setContent\s*\{|@Composable|NavHost\s*\()/i.test(files.get(p)));
+  const main=paths.filter(p=>/MainActivity\.(kt|java)$/i.test(p));
+  const screens=[...new Set([...layouts.map(p=>p.split('/').pop().replace(/\.xml$/i,'')),...compose.map(p=>p.split('/').pop().replace(/\.(kt|java)$/i,''))])];
+  const sdk=[...new Set(paths.filter(p=>/build\.gradle(\.kts)?$|libs\.versions\.toml$/.test(p)).flatMap(p=>{const v=files.get(p);return typeof v==='string'?[...v.matchAll(/(?:implementation|api)\s*\(?\s*["']([^"']+)["']/g)].map(m=>m[1].split(':').slice(0,2).join(':')):[]}))].slice(0,18);
+  const features=[];if(layouts.length)features.push('Android XML layouts');if(compose.length)features.push('Jetpack Compose');if(main.length)features.push('MainActivity');if(paths.some(p=>/navigation/i.test(p)))features.push('Navigation sources');if(paths.some(p=>/firebase|google-services/i.test(p)))features.push('Firebase configuration');if(paths.some(p=>/res\/values.*colors\.xml/.test(p)))features.push('Color resources');if(paths.some(p=>/res\/values.*strings\.xml/.test(p)))features.push('String resources');
+  return {android:paths.some(p=>/(settings\.gradle|app\/build\.gradle)/.test(p)),layouts,compose,main,screens,sdk,features,files:paths.length};
+}
+function renderZipSummary(scan){
+  const el=$('zip-summary');if(!el)return;el.hidden=false;
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  el.innerHTML=`<b>ZIP analysis · ${scan.files} files</b><div>${scan.android?'Android project detected':'Project imported'} · ${scan.screens.length} screens · ${scan.sdk.length} SDK entries</div><b>Screens</b><ul>${(scan.screens.length?scan.screens:['No screen source detected']).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><b>SDKs / dependencies</b><ul>${(scan.sdk.length?scan.sdk:['No Gradle dependency declarations detected']).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><b>Detected features</b><div>${(scan.features.length?scan.features:['General project files']).map(esc).join(' · ')}</div>`;
+  const sel=$('screen-jump');if(sel){const keep=sel.value;sel.replaceChildren(new Option('All detected screens',''),...scan.screens.map(x=>new Option(x,x)));sel.value=scan.screens.includes(keep)?keep:''}
+}
 function generateAndroidPreview(persist=false){
-  const layouts=[...files].filter(([p,v])=>/^app\/src\/main\/res\/layout[^/]*\/[^/]+\.xml$/i.test(p)&&typeof v==='string');
-  const colorsFile=[...files].find(([p])=>/^app\/src\/main\/res\/values[^/]*\/colors\.xml$/i.test(p));
+  const scan=scanAndroidProject();
+  const layouts=scan.layouts.map(p=>[p,files.get(p)]).filter(([,v])=>typeof v==='string');
+  const colorsFile=[...files].find(([p])=>/^(.+\/)?src\/main\/res\/values[^/]*\/colors\.xml$/i.test(p));
   const colors={};if(colorsFile){try{const d=new DOMParser().parseFromString(colorsFile[1],'application/xml');d.querySelectorAll('color').forEach(x=>colors[x.getAttribute('name')]=x.textContent.trim())}catch{}}
-  const strings={};const stringsFile=[...files].find(([p])=>/^app\/src\/main\/res\/values[^/]*\/strings\.xml$/i.test(p));if(stringsFile){try{const d=new DOMParser().parseFromString(stringsFile[1],'application/xml');d.querySelectorAll('string').forEach(x=>strings[x.getAttribute('name')]=x.textContent.trim())}catch{}}
-  const main=[...files].find(([p])=>/MainActivity\.(kt|java)$/i.test(p));
-  const resolveText=v=>v&&v.startsWith('@string/')?(strings[v.slice(8)]||v):v;
+  const strings={};const stringsFile=[...files].find(([p])=>/^(.+\/)?src\/main\/res\/values[^/]*\/strings\.xml$/i.test(p));if(stringsFile){try{const d=new DOMParser().parseFromString(stringsFile[1],'application/xml');d.querySelectorAll('string').forEach(x=>strings[x.getAttribute('name')]=x.textContent.trim())}catch{}}
   const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const colorRef=v=>v&&v.startsWith('@color/')?(colors[v.slice(7)]||'#6366f1'):v;
-  let body='';
-  for(const [path,xml] of layouts){
-    try{
-      const doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))continue;
-      const nodes=[...doc.querySelectorAll('*')].filter(n=>/(TextView|Button|EditText|ImageButton|CheckBox|Switch)$/i.test(n.tagName));
-      const items=nodes.map((n,i)=>{
-        const tag=n.tagName.toLowerCase(),text=resolveText(n.getAttribute('android:text')||n.getAttribute('android:hint')||n.getAttribute('android:contentDescription'))||tag.replace(/([A-Z])/g,' $1');
-        if(/edittext/.test(tag))return `<input placeholder="${esc(text)}" aria-label="${esc(text)}">`;
-        if(/checkbox|switch/.test(tag))return `<label class="check"><input type="checkbox"> ${esc(text)}</label>`;
-        if(/button/.test(tag))return `<button onclick="this.textContent='✓ '+this.textContent">${esc(text)}</button>`;
-        return `<div class="text-node">${esc(text)}</div>`;
-      }).join('');
-      body+=`<section class="screen"><small>${esc(path.split('/').pop())}</small>${items||'<p>Layout file found; no common interactive widgets detected.</p>'}</section>`;
-    }catch{}
-  }
-  if(!body){const source=main?.[1]||'', labels=[...source.matchAll(/(?:Text|title|label)\s*\(?\s*=\s*\"([^\"]{1,60})\"/g)].map(m=>m[1]).slice(0,8);body=`<section class="screen"><h2>${esc(strings.app_name||main?.[0]?.split('/').pop()||'Android project')}</h2>${labels.map(x=>`<div class="text-node">${esc(x)}</div>`).join('')}<p>Native Android sources detected. XML layouts are rendered as an interactive screen simulation.</p><button onclick="this.textContent='✓ Interaction works'">Test interaction</button></section>`;}
+  const resolveText=v=>v&&v.startsWith('@string/')?(strings[v.slice(8)]||v):v;
+  let sections='';
+  for(const [path,xml] of layouts){try{
+    const doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))continue;
+    const nodes=[...doc.querySelectorAll('*')].filter(n=>/(TextView|Button|EditText|ImageButton|CheckBox|Switch|RadioButton|Spinner)$/i.test(n.tagName));
+    const items=nodes.map((n,i)=>{const tag=n.tagName.toLowerCase(),txt=resolveText(n.getAttribute('android:text')||n.getAttribute('android:hint')||n.getAttribute('android:contentDescription'))||tag.replace(/([A-Z])/g,' $1');
+      if(/edittext/.test(tag))return `<input placeholder="${esc(txt)}" aria-label="${esc(txt)}">`;
+      if(/checkbox|switch|radiobutton/.test(tag))return `<label class="setting"><input type="checkbox" data-state="${esc(path+'-'+i)}"> ${esc(txt)}</label>`;
+      if(/spinner/.test(tag))return `<select aria-label="${esc(txt)}"><option>${esc(txt)}</option><option>Option 2</option></select>`;
+      if(/button|imagebutton/.test(tag))return `<button type="button" data-action="${esc(txt)}">${esc(txt)}</button>`;
+      return `<div class="text-node">${esc(txt)}</div>`;
+    }).join('');
+    sections+=`<section class="screen" data-screen="${esc(path.split('/').pop().replace(/\.xml$/i,''))}"><div class="section-title">${esc(path.split('/').pop().replace(/\.xml$/i,''))}</div>${items||'<p>Layout file detected; detailed custom view not statically recognized.</p>'}</section>`;
+  }catch{}}
+  if(!sections){const source=[...new Set([...scan.main,...scan.compose])].map(p=>String(files.get(p)||'')).join('\n');const labels=[...source.matchAll(/(?:Text|title|label)\s*\(?\s*=\s*"([^"]{1,60})"/g)].map(m=>m[1]).slice(0,12);const composeLabels=[...source.matchAll(/Text\s*\(\s*"([^"]{1,60})"/g)].map(m=>m[1]).slice(0,20);const all=[...new Set([...labels,...composeLabels])];sections=`<section class="screen" data-screen="Home"><div class="section-title">${esc(strings.app_name||'Android app')}</div>${all.map(x=>`<div class="text-node">${esc(x)}</div>`).join('')}<p>Native sources detected. This is a source-derived interactive approximation, not an exact Android runtime.</p><button type="button" data-action="Test interaction">Test interaction</button></section>`;}
+  const names=scan.screens.length?scan.screens:['Home'];
   const accent=Object.values(colors).find(v=>/^#[0-9a-f]{6}$/i.test(v))||'#6366f1';
-  const html=`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8"><title>NativeForge Android Preview</title><style>*{box-sizing:border-box}body{margin:0;background:#09090b;color:#f4f4f7;font:14px Inter,system-ui,sans-serif;padding:22px 16px 40px;background-image:radial-gradient(#ffffff13 .7px,transparent .7px);background-size:16px 16px}.appbar{padding:15px;border-radius:16px;background:#17171f;border:1px solid #ffffff18;font-weight:800}.screen{margin-top:14px;padding:18px;border:1px solid #ffffff18;border-radius:20px;background:#14141b;box-shadow:0 12px 32px #0006}.screen small{color:#9999ac}.text-node{padding:12px 2px;font-size:16px}.screen button{display:block;width:100%;padding:13px;margin:10px 0;border:0;border-radius:12px;background:linear-gradient(110deg,${accent},#8b5cf6);color:white;font-weight:700}.screen input:not([type=checkbox]){width:100%;padding:13px;margin:9px 0;background:#09090f;border:1px solid #ffffff24;border-radius:12px;color:white}.check{display:block;padding:10px}.bottom{position:fixed;bottom:0;left:0;right:0;padding:12px;text-align:center;background:#111118ee;border-top:1px solid #ffffff1a;color:#aaa;font-size:12px}</style></head><body><div class="appbar">NativeForge · Interactive Android Preview</div>${body}<div class="bottom">Preview simulation · Real Android runtime is separate</div></body></html>`;
+  const nav=names.slice(0,5).map((n,i)=>`<button class="nav-item ${i===0?'active':''}" data-go="${esc(n)}">${esc(n)}</button>`).join('');
+  const stateSeed={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('nf-preview-'))stateSeed[k.slice(11)]=localStorage.getItem(k)}}catch{}
+  const stateJson=JSON.stringify(stateSeed).replace(/</g,'\\u003c');
+  const html=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NativeForge Preview</title><style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}body{--accent:${accent};background:#09090f;color:#f4f4f8;font:14px Inter,system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}header{position:relative;z-index:2;min-height:58px;padding:20px 16px 12px;background:#14141d;border-bottom:1px solid #ffffff18;font-weight:800;display:flex;align-items:center;justify-content:space-between}.status{font-size:10px;color:#aaa}.content{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 12px 18px;scrollbar-width:thin}.screen{display:none;padding:15px;margin:0 0 12px;border:1px solid #ffffff18;border-radius:17px;background:#15151e;box-shadow:0 8px 22px #0005}.screen.active{display:block}.section-title{font-weight:800;font-size:17px;margin-bottom:10px}.text-node{padding:12px 3px;font-size:15px;border-bottom:1px solid #ffffff0d}.screen button,.screen select,.screen input:not([type=checkbox]){display:block;width:100%;min-width:0;padding:12px;margin:9px 0;border:1px solid #ffffff20;border-radius:11px;background:#0d0d15;color:#fff;font:inherit}.screen button{background:linear-gradient(110deg,var(--accent),#8b5cf6);border:0;font-weight:700}.setting{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid #ffffff12}.setting input{width:20px;height:20px;accent-color:var(--accent)}nav{display:flex;gap:3px;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#12121a;border-top:1px solid #ffffff18;min-height:58px}nav button{flex:1;min-width:0;border:0;background:transparent;color:#aaa;font-size:10px;padding:7px 2px}nav button.active{color:#c4b5fd;background:#6366f126;border-radius:10px}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}#toast{position:absolute;left:10px;right:10px;bottom:70px;padding:10px;border-radius:10px;background:#242438;display:none;z-index:5}.inspect-target{outline:2px dashed #a5b4fc!important;outline-offset:2px}
+</style></head><body><header><span>${esc(strings.app_name||'Android Preview')}</span><span class="status">LIVE UI SIMULATION</span></header><main class="content" id="content">${sections}</main><nav aria-label="App navigation">${nav}</nav><div id="toast" role="status"></div><script>
+const stateSeed=${stateJson};const $=id=>document.getElementById(id);const screens=[...document.querySelectorAll('.screen')];function go(name){let hit=screens.find(s=>s.dataset.screen===name)||screens[0];screens.forEach(s=>s.classList.toggle('active',s===hit));document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===hit?.dataset.screen));$('content').scrollTop=0;parent.postMessage({type:'nf-preview-screens',screens:screens.map(s=>s.dataset.screen)},'*')};go(screens[0]?.dataset.screen);document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));document.querySelectorAll('[data-action]').forEach(b=>{if(stateSeed['action-'+b.dataset.action]==='1')b.textContent='✓ '+b.textContent;b.onclick=()=>{b.textContent='✓ '+b.textContent;(()=>{try{localStorage.setItem('nf-action-'+b.dataset.action,'1')}catch{}parent.postMessage({type:'nf-preview-storage',key:'action-'+b.dataset.action,value:'1'},'*')})()}});document.querySelectorAll('[data-state]').forEach(x=>{try{x.checked=stateSeed['toggle-'+x.dataset.state]==='1'||localStorage.getItem('nf-toggle-'+x.dataset.state)==='1'}catch{x.checked=stateSeed['toggle-'+x.dataset.state]==='1'}x.onchange=()=>{try{localStorage.setItem('nf-toggle-'+x.dataset.state,x.checked?'1':'0')}catch{}parent.postMessage({type:'nf-preview-storage',key:'toggle-'+x.dataset.state,value:x.checked?'1':'0'},'*')}});window.addEventListener('message',e=>{if(e.data?.type==='nf-go-screen')go(e.data.name)});document.addEventListener('click',e=>{const el=e.target.closest('button,input,select,label,.text-node');if(el)parent.postMessage({type:'nf-inspect',tag:el.tagName,text:(el.innerText||el.getAttribute('placeholder')||el.getAttribute('aria-label')||'').slice(0,100),screen:document.querySelector('.screen.active')?.dataset.screen},'*')});
+${'</scr'+'ipt>'}</body></html>`;
   $('view').srcdoc=html;
-  if(persist){files.set('preview.html',html);refresh('preview.html');$('zipinfo').textContent='Interactive preview.html project mein add ho gayi.'}
+  renderZipSummary(scan);
+  if(persist){files.set('preview.html',html);saveProject();$('count').textContent=files.size+' files';const keep=$('pick').value;$('pick').replaceChildren(...[...files.keys()].sort().map(p=>new Option(p,p)));$('pick').value=files.has(keep)?keep:'preview.html';$('zipinfo').textContent='Interactive preview.html project mein add ho gayi.'}
   return html;
 }
 $('make-preview').onclick=()=>{generateAndroidPreview(true);mode(false)};
@@ -479,6 +546,14 @@ function preview(extra){
   doc.querySelectorAll('img[src]').forEach(el=>{const p=find(el.getAttribute('src'));if(p){const x=p.split('.').pop().toLowerCase();el.src='data:image/'+(x==='svg'?'svg+xml':x==='jpg'?'jpeg':x)+';base64,'+b64(bytes(all.get(p)))}});
   $('view').srcdoc='<!doctype html>'+doc.documentElement.outerHTML;
 }
+
+
+/* Preview device presets, screen navigation and click-to-edit handoff. */
+let inspectMode=false,inspectedElement=null;
+$('device-size').onchange=()=>{const v=$('device-size').value;const w={compact:320,standard:360,large:390}[v]||360;$('view').style.width='100%';$('view').style.maxWidth=w+'px';$('phone-frame')?.style.setProperty('--preview-width',w+'px');document.querySelector('.phone').style.maxWidth='min(100%,'+w+'px)'};
+$('screen-jump').onchange=()=>{const name=$('screen-jump').value;if(name)$('view').contentWindow?.postMessage({type:'nf-go-screen',name},'*')};
+$('inspect-toggle').onclick=()=>{inspectMode=!inspectMode;$('inspect-toggle').textContent='Inspect / Edit: '+(inspectMode?'ON':'OFF');$('inspect-toggle').classList.toggle('on',inspectMode);$('inspect-hint').textContent=inspectMode?'Preview mein kisi element par click karein.':'Inspect mode band hai.'};
+window.addEventListener('message',e=>{if(e.source!==$('view').contentWindow||!e.data||typeof e.data!=='object')return;if(e.data.type==='nf-preview-storage'&&typeof e.data.key==='string'&&e.data.key.length<180){try{localStorage.setItem('nf-preview-'+e.data.key,String(e.data.value??''))}catch{}}if(e.data.type==='nf-preview-screens'){const sel=$('screen-jump'),current=sel.value;sel.replaceChildren(new Option('All detected screens',''),...(e.data.screens||[]).map(x=>new Option(x,x)));if((e.data.screens||[]).includes(current))sel.value=current;}if(e.data.type==='nf-inspect'&&inspectMode){inspectedElement=e.data;$('inspect-hint').textContent='Selected: '+(e.data.screen||'screen')+' · '+(e.data.tag||'element')+' · '+(e.data.text||'unnamed');$('prompt').value='Update the selected preview/native UI element: '+JSON.stringify(e.data)+'. Change its position, size or style as requested: ';document.querySelector('[data-tab="chat"]').click();$('prompt').focus();}});
 
 /* project save: files survive closing the app */
 let loaded=false, saveTimer=null;
@@ -501,53 +576,66 @@ async function loadProject(){
 const PROVIDERS={
   gemini:{name:'Google Gemini',model:'gemini-flash-latest'},
   openrouter:{name:'OpenRouter',url:'https://openrouter.ai/api/v1',model:'~anthropic/claude-sonnet-latest'},
+  cohere:{name:'Cohere Command',url:'https://api.cohere.com/compatibility/v1',model:'command-a-03-2025'},
+  groq:{name:'Groq',url:'https://api.groq.com/openai/v1',model:'llama-3.3-70b-versatile'},
   grok:{name:'Grok (xAI)',url:'https://api.x.ai/v1',model:'grok-4.3'},
   mistral:{name:'Mistral AI',url:'https://api.mistral.ai/v1',model:'mistral-large-latest'},
   other:{name:'Other (custom)',model:''}
 };
-const KEYS=['gemini_api_key','openrouter_api_key','grok_api_key','mistral_api_key','other_api_key'];
+const KEYS=['gemini_api_key','openrouter_api_key','cohere_api_key','groq_api_key','grok_api_key','mistral_api_key','other_api_key'];
+const KEY_PROVIDERS=['gemini','openrouter','cohere','groq'];
 const FIELDS=['provider','base','token','github_pat','repo','branch','appetize','voice',...Object.keys(PROVIDERS).map(id=>id+'_model')];
-const keyOf=id=>$(id+'_api_key').value.trim();
+let keyVault={gemini:[],openrouter:[],cohere:[],groq:[]};
+const keyOf=id=>(keyVault[id]||[]).find(x=>x.active)?.value||(keyVault[id]||[])[0]?.value||$(id+'_api_key')?.value.trim()||'';
+const keysOf=id=>(keyVault[id]||[]).filter(x=>x.active&&x.value).map(x=>x.value);
+const geminiKeys=()=>keysOf('gemini').length?keysOf('gemini'):[keyOf('gemini')].filter(Boolean);
 const modelOf=id=>$(id+'_model').value.trim()||PROVIDERS[id].model;
 const urlOf=id=>(id==='other'?$('base').value.trim():PROVIDERS[id].url||'').replace(/\/+$/,'');
-function dots(){
-  const cur=$('provider').value||'gemini';
-  $('provider').replaceChildren(...Object.entries(PROVIDERS).map(([id,p])=>new Option((keyOf(id)?'🟢 ':'⚪ ')+p.name+(modelOf(id)?' · '+modelOf(id):''),id)));
-  $('provider').value=cur;
+function persistKeyVault(){try{if($('remember').checked)localStorage.setItem('nf_keys_v2',JSON.stringify(keyVault));else localStorage.removeItem('nf_keys_v2')}catch{}}
+function renderKeyLists(){
+ let total=0;
+ for(const id of KEY_PROVIDERS){const host=$('saved-keys-'+id);if(!host)continue;const entries=keyVault[id]||[];total+=entries.length;host.replaceChildren();
+  entries.forEach((entry,index)=>{const row=document.createElement('div');row.className='saved-key'+(entry.active?' active':'');const main=document.createElement('div');main.className='saved-key-main';
+   const n=document.createElement('span');n.textContent='Key #'+(index+1);const mask=document.createElement('code');mask.textContent=entry.value.slice(0,4)+'••••'+entry.value.slice(-4);
+   const status=document.createElement('span');status.className='key-status'+(entry.active?'':' off');status.textContent=entry.active?'ACTIVE':'PAUSED';main.append(n,mask,status);
+   const actions=document.createElement('div');actions.className='saved-key-actions';const toggle=document.createElement('button');toggle.type='button';toggle.textContent=entry.active?'Pause':'Activate';toggle.onclick=()=>{entry.active=!entry.active;persistKeyVault();renderKeyLists();dots()};
+   const del=document.createElement('button');del.type='button';del.textContent='Delete';del.onclick=()=>{keyVault[id].splice(index,1);persistKeyVault();renderKeyLists();dots()};actions.append(toggle,del);row.append(main,actions);host.append(row)});
+  if(!entries.length){const e=document.createElement('small');e.textContent='No keys added yet.';e.style.color='#85859a';host.append(e)}
+ }
+ $('total-key-count').textContent=total+' keys';
 }
-function store(){
-  try{
-    const on=$('remember').checked;
-    if(on)localStorage.setItem('nf',JSON.stringify(Object.fromEntries(FIELDS.map(f=>[f,$(f).value]))));else localStorage.removeItem('nf');
-    KEYS.forEach(k=>on&&$(k).value.trim()?localStorage.setItem(k,$(k).value.trim()):localStorage.removeItem(k));
-  }catch{}
-}
+function addProviderKey(id){const input=document.querySelector('[data-new-key="'+id+'"]'),value=input.value.trim();if(!value){input.focus();return}keyVault[id]??=[];if(!keyVault[id].some(k=>k.value===value))keyVault[id].push({value,active:true});input.value='';persistKeyVault();renderKeyLists();dots()}
+document.querySelectorAll('[data-add-key]').forEach(b=>b.onclick=()=>addProviderKey(b.dataset.addKey));
+document.querySelectorAll('[data-new-key]').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addProviderKey(i.dataset.newKey)}}));
+function providerHasKeys(id){return id==='gemini'?geminiKeys().length>0:((keyVault[id]||[]).some(k=>k.active)||!!$(id+'_api_key')?.value.trim())}
+function dots(){const cur=$('provider').value||'gemini';$('provider').replaceChildren(...Object.entries(PROVIDERS).map(([id,p])=>new Option((providerHasKeys(id)?'🟢 ':'⚪ ')+p.name+(modelOf(id)?' · '+modelOf(id):''),id)));$('provider').value=cur;renderModelCatalog()}
+function store(){try{const on=$('remember').checked;if(on)localStorage.setItem('nf',JSON.stringify(Object.fromEntries(FIELDS.map(f=>[f,$(f).value]))));else localStorage.removeItem('nf');KEYS.forEach(k=>on&&$(k).value.trim()?localStorage.setItem(k,$(k).value.trim()):localStorage.removeItem(k));persistKeyVault()}catch{}}
 dots();
 try{
-  const d=JSON.parse(localStorage.getItem('nf'))||{};
-  if(d.key){ /* settings saved by the older version */
-    const old=d.provider==='other'?'other':'gemini';
-    d[old+'_model']=d.model;d.provider=old;localStorage.setItem(old+'_api_key',d.key);
-  }
-  FIELDS.forEach(f=>{if(d[f])$(f).value=d[f]});
-  KEYS.forEach(k=>$(k).value=localStorage.getItem(k)||'');
-  $('remember').checked=!!localStorage.getItem('nf');
-  $('github_pat').value=$('token').value;
+ const d=JSON.parse(localStorage.getItem('nf'))||{};if(d.key){const old=d.provider==='other'?'other':'gemini';d[old+'_model']=d.model;d.provider=old;localStorage.setItem(old+'_api_key',d.key)}
+ FIELDS.forEach(f=>{if(d[f])$(f).value=d[f]});KEYS.forEach(k=>$(k).value=localStorage.getItem(k)||'');
+ const saved=JSON.parse(localStorage.getItem('nf_keys_v2')||'null');if(saved)KEY_PROVIDERS.forEach(id=>{if(Array.isArray(saved[id]))keyVault[id]=saved[id].filter(x=>x&&typeof x.value==='string').map(x=>({value:x.value,active:x.active!==false}))});
+ KEY_PROVIDERS.forEach(id=>{const legacy=$(id+'_api_key')?.value.trim();if(legacy&&!keyVault[id].some(x=>x.value===legacy))keyVault[id].unshift({value:legacy,active:true})});
+ ($('gemini-extra')?.value.split(/\r?\n/)||[]).map(x=>x.trim()).filter(Boolean).forEach(v=>{if(!keyVault.gemini.some(x=>x.value===v))keyVault.gemini.push({value:v,active:true})});
+ $('remember').checked=!!localStorage.getItem('nf');$('github_pat').value=$('token').value;
 }catch{}
-dots();
-$('save').onclick=()=>{$('token').value=$('github_pat').value.trim()||$('token').value;store();dots();$('keyinfo').textContent=$('remember').checked?'Save ho gaya.':'Apply ho gaya. App band hone par keys mit jayengi.'};
-$('remember').onchange=store;
-$('github_pat').oninput=()=>{$('token').value=$('github_pat').value;store()};
-$('token').oninput=()=>{$('github_pat').value=$('token').value;store()};
-Object.keys(PROVIDERS).forEach(id=>$(id+'_model').onchange=dots);
-KEYS.forEach(k=>$(k).oninput=dots);
-$('provider').onchange=()=>{
-  const id=$('provider').value;store();
-  if(!keyOf(id))alert(PROVIDERS[id].name+' ki API key abhi nahi daali hai. Meherbani karke "API Keys" tab mein daal kar Save karein.');
-};
+renderKeyLists();dots();
+$('save').onclick=()=>{$('token').value=$('github_pat').value.trim()||$('token').value;store();dots();$('keyinfo').textContent=$('remember').checked?'Settings and active keys saved on this device.':'Applied for this session; keys will not persist after closing.'};
+$('remember').onchange=()=>{store();persistKeyVault()};
+$('github_pat').oninput=()=>{$('token').value=$('github_pat').value;store()};$('token').oninput=()=>{$('github_pat').value=$('token').value;store()};
+Object.keys(PROVIDERS).forEach(id=>$(id+'_model').onchange=dots);KEYS.forEach(k=>$(k).oninput=dots);
+$('provider').onchange=()=>{const id=$('provider').value;store();if(!providerHasKeys(id))alert(PROVIDERS[id].name+' ki API key API Keys tab mein add karein.')};
 const NOTCODE=/tts|audio|image|embed|live|veo|imagen|lyria|robotics|computer-use|whisper|dall-e|moderation|ocr|voxtral|imagine/i;
 const GAPI='https://generativelanguage.googleapis.com/v1beta';
-const headersFor=id=>id==='gemini'?{'x-goog-api-key':keyOf(id),'Content-Type':'application/json'}:{Authorization:'Bearer '+keyOf(id),'Content-Type':'application/json'};
+let activeGeminiKey='',activeApiKey='';
+const headersFor=id=>id==='gemini'?{'x-goog-api-key':activeApiKey||activeGeminiKey||keyOf(id),'Content-Type':'application/json'}:{Authorization:'Bearer '+(activeApiKey||keyOf(id)),'Content-Type':'application/json'};
+function providerCandidates(){const selected=$('provider').value,list=[];const add=id=>{const vals=KEY_PROVIDERS.includes(id)?(id==='gemini'?geminiKeys():keysOf(id)):[keyOf(id)].filter(Boolean);vals.forEach((key,i)=>list.push({id,key,label:PROVIDERS[id].name+' key '+(i+1)}))};add(selected);for(const id of ['openrouter','gemini','cohere','groq','grok','mistral','other'])if(id!==selected){if(id==='other'){if(keyOf(id))list.push({id,key:keyOf(id),label:'Custom provider'})}else add(id)}return list}
+async function fetchWithFallback(makeRequest){let last;for(const c of providerCandidates()){activeApiKey=c.key;activeGeminiKey=c.id==='gemini'?c.key:'';try{const r=await makeRequest(c);if(r.ok)return {response:r,provider:c};const body=await r.text();last=Error((c.label||PROVIDERS[c.id].name)+' '+r.status+': '+body.slice(0,240));if(![401,403,408,429,500,502,503,504].includes(r.status))throw last}catch(e){last=e;if(!/429|quota|rate|401|403|500|502|503|504|Failed to fetch/i.test(String(e.message||e)))throw e}}throw last||Error('No active AI provider key configured.')}
+const MODEL_CATALOG=[['gemini','Gemini 2.5 Pro','gemini-2.5-pro'],['gemini','Gemini 2.5 Flash','gemini-2.5-flash'],['gemini','Gemini Flash Latest','gemini-flash-latest'],['openrouter','OpenRouter: Auto Free','openrouter/auto'],['openrouter','OpenRouter: DeepSeek R1','deepseek/deepseek-r1'],['openrouter','OpenRouter: Qwen 2.5 Coder 32B','qwen/qwen-2.5-coder-32b-instruct'],['cohere','Cohere: Command A','command-a-03-2025'],['cohere','Cohere: Command R+','command-r-plus'],['groq','Groq: Llama 3.3 70B','llama-3.3-70b-versatile']];
+function renderModelCatalog(){const dl=$('model-options');if(dl)dl.replaceChildren(...MODEL_CATALOG.map(([p,label,id])=>new Option(label+' · '+p+':'+id)),new Option('Custom Model ID · custom:'))}
+function syncModelSelection(){const raw=$('model-selector').value.trim();if(raw.startsWith('Custom Model ID')){$('custom-model-id').hidden=false;$('custom-model-id').focus();return}const m=raw.match(/·\s*([a-z]+):(.+)$/i);if(m&&PROVIDERS[m[1]]){$('provider').value=m[1];$(m[1]+'_model').value=m[2];dots();$('provider').value=m[1];store()}}
+$('model-selector').addEventListener('change',syncModelSelection);
+$('custom-model-id').addEventListener('change',()=>{const id=$('provider').value;$(id+'_model').value=$('custom-model-id').value.trim();store()});
 document.querySelectorAll('[data-load]').forEach(b=>b.onclick=async()=>{
   const id=b.dataset.load, gem=id==='gemini';
   try{
@@ -563,6 +651,7 @@ document.querySelectorAll('[data-load]').forEach(b=>b.onclick=async()=>{
 
 /* AI */
 const SYSTEM=`You are the assistant inside NativeForge Studio. Like a general AI chat, you answer any question on any topic, fully and accurately, in the user's own language and script. You also build apps: when the user asks to build or change something, you write 100% pure native Android apps: Kotlin with Jetpack Compose. Never use WebView wrappers, React Native, Flutter, Capacitor or HTML as the app itself.
+For every Android project ZIP, inspect XML layouts, Compose sources, MainActivity navigation, colors.xml and strings.xml. Keep the instant preview responsive: fixed top header, independently scrollable center, bottom-anchored navigation, safe-area padding, no horizontal overflow. Keep native files and preview.html behavior/styles synchronized when both are represented. The browser preview is a simulation; only the Appetize APK stream is a real Android runtime.
 When you build or change something, use SURGICAL INCREMENTAL EDIT MODE: preserve every existing screen, route, feature, file, backend/API/GitHub integration, and user-authored code. Never delete, truncate, replace wholesale, or omit existing code just to add a feature. Read the existing file content supplied in context and make the smallest targeted edits; if a file is not shown, request it instead of guessing. For every app change, output 100% pure native Android Kotlin/XML/Gradle source AND a complete self-contained interactive preview.html using embedded CSS (Tailwind-like utility styling, no required network CDN) plus vanilla JavaScript. The preview must mirror the screens, navigation, buttons, forms, dialogs, and interactions and be touch-friendly. For Android ZIP projects inspect res/layout/*.xml, res/values/colors.xml and MainActivity.kt; if there is no usable HTML preview, generate preview.html from those sources. Include preview.html in the file blocks on every code-generation task. Never represent the web preview as a real Android build.
 <<<FILE path/name.ext>>>
 file content
@@ -640,7 +729,7 @@ function wav(pcm){ /* older voice models send raw 24 kHz 16-bit mono */
 }
 async function findTts(){
   if(ttsModel)return ttsModel;
-  const r=await fetch(GAPI+'/models?pageSize=200',{headers:headersFor('gemini')}), j=await r.json();
+  activeApiKey=geminiKeys()[0]||'';const r=await fetch(GAPI+'/models?pageSize=200',{headers:headersFor('gemini')}), j=await r.json();
   if(!r.ok)throw Error(j.error?.message||r.status);
   const n=j.models.map(m=>m.name.replace('models/','')).filter(x=>/tts/i.test(x));
   ttsModel=['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts'].find(x=>n.includes(x))||n.filter(x=>/flash/.test(x)).sort().pop()||n[0]||'';
@@ -650,11 +739,11 @@ async function findTts(){
 async function speak(text){
   const clean=text.replace(/```[\s\S]*?```/g,' ').replace(/[*_#`>✓⚠]/g,'').trim().slice(0,1500);
   if(!clean)return;
-  if(!keyOf('gemini'))return say('Aawaz ke liye Gemini API key chahiye.','err');
+  if(!geminiKeys().length)return say('Aawaz ke liye Gemini API key chahiye.','err');
   hush();const id=speakId;
   try{
     const model=await findTts(), voice=$('voice').value;
-    const r=await fetch(`${GAPI}/models/${model}:generateContent`,{method:'POST',headers:headersFor('gemini'),body:JSON.stringify({
+    activeApiKey=geminiKeys()[0]||'';const r=await fetch(`${GAPI}/models/${model}:generateContent`,{method:'POST',headers:headersFor('gemini'),body:JSON.stringify({
       contents:[{role:'user',parts:[{text:clean}]}],
       generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:/^gemini-3\.8/.test(model)?{voice}:{prebuiltVoiceConfig:{voiceName:voice}}}}})});
     const j=await r.json();if(!r.ok)throw Error(j.error?.message||r.status);
@@ -676,11 +765,10 @@ $('voice').onchange=()=>{unlockAudio();store();speak('Assalam o alaikum! Ab main
 /* one-shot question to the selected model */
 async function ask(system,user){
   const pid=$('provider').value, gem=pid==='gemini', model=modelOf(pid);
-  if(!keyOf(pid))throw Error(PROVIDERS[pid].name+' ki API key "API Keys" tab mein daalo.');
-  const r=await fetch(gem?`${GAPI}/models/${encodeURIComponent(model)}:generateContent`:urlOf(pid)+'/chat/completions',{method:'POST',headers:headersFor(pid),
-    body:JSON.stringify(gem?{systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:user}]}]}:{model,messages:[{role:'system',content:system},{role:'user',content:user}]})});
-  if(!r.ok)throw Error(r.status+': '+(await r.text()).slice(0,200));
-  const j=await r.json(), c=gem?j.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join(''):j.choices?.[0]?.message?.content;
+  if(!providerCandidates().length)throw Error('API Keys tab mein kam se kam ek active provider key add karein.');
+  const attempt=await fetchWithFallback(c=>{const isGem=c.id==='gemini',m=modelOf(c.id);return fetch(isGem?`${GAPI}/models/${encodeURIComponent(m)}:generateContent`:urlOf(c.id)+'/chat/completions',{method:'POST',headers:headersFor(c.id),body:JSON.stringify(isGem?{systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:user}]}]}:{model:m,messages:[{role:'system',content:system},{role:'user',content:user}]})})});
+  const r=attempt.response, usedGem=attempt.provider.id==='gemini';
+  const j=await r.json(), c=usedGem?j.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join(''):j.choices?.[0]?.message?.content;
   return (Array.isArray(c)?c.map(x=>x.text||'').join(''):c||'').trim();
 }
 $('wand').onclick=async()=>{
@@ -693,9 +781,9 @@ $('wand').onclick=async()=>{
 let chat=[];
 async function generate(q,label){
   const pid=$('provider').value, gem=pid==='gemini', model=modelOf(pid);
-  if(!keyOf(pid)){say(PROVIDERS[pid].name+' ki API key nahi hai. "API Keys" tab mein daal kar Save karo.','err');return}
-  if(!model){say(PROVIDERS[pid].name+' ka model chuno ("API Keys" tab).','err');return}
-  if(pid==='other'&&!urlOf(pid)){say('Other provider ka Base URL daalo.','err');return}
+  if(!providerCandidates().length){say('API Keys tab mein kam se kam ek active provider key add karein.','err');return}
+  if(!model&&pid==='other'&&keyOf('other')){say('Other provider ka model chuno (API Keys tab).','err');return}
+  if(pid==='other'&&keyOf('other')&&!urlOf(pid)){say('Other provider ka Base URL daalo.','err');return}
   let ctx='',shown=new Set(),left=[];
   for(const [p,v] of files){
     if(typeof v==='string'&&ctx.length+v.length<200000){ctx+=`<<<FILE ${p}>>>\n${v}\n<<<END>>>\n`;shown.add(p)}else left.push(p);
@@ -706,16 +794,14 @@ async function generate(q,label){
   const bubble=say('AI likh raha hai…');
   let text='',last=0,finish='',changed=0;abort=new AbortController();$('send').disabled=false;$('send').textContent='■';$('send').classList.add('busy');$('send').title='Stop generation';$('stop').disabled=false;
   try{
-    const res=await fetch(gem?`${GAPI}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`:urlOf(pid)+'/chat/completions',{
-      method:'POST',signal:abort.signal,headers:headersFor(pid),
-      body:JSON.stringify(gem?{systemInstruction:{parts:[{text:SYSTEM}]},contents:[...chat.map(m=>({role:m.me?'user':'model',parts:[{text:m.t}]})),{role:'user',parts:[{text:user},...(img?[{inline_data:{mime_type:'image/jpeg',data:img.split(',')[1]}}]:[])]}]}
-        :{model,stream:true,messages:[{role:'system',content:SYSTEM},...chat.map(m=>({role:m.me?'user':'assistant',content:m.t})),{role:'user',content:img?[{type:'text',text:user},{type:'image_url',image_url:{url:img}}]:user}]})});
-    if(!res.ok)throw Error(PROVIDERS[pid].name+' '+res.status+': '+(await res.text()).slice(0,300));
+    const attempt=await fetchWithFallback(c=>{const isGem=c.id==='gemini',m=modelOf(c.id);return fetch(isGem?`${GAPI}/models/${encodeURIComponent(m)}:streamGenerateContent?alt=sse`:urlOf(c.id)+'/chat/completions',{method:'POST',signal:abort.signal,headers:headersFor(c.id),body:JSON.stringify(isGem?{systemInstruction:{parts:[{text:SYSTEM}]},contents:[...chat.map(m=>({role:m.me?'user':'model',parts:[{text:m.t}]})),{role:'user',parts:[{text:user},...(img?[{inline_data:{mime_type:'image/jpeg',data:img.split(',')[1]}}]:[])]}]}:{model:m,stream:true,messages:[{role:'system',content:SYSTEM},...chat.map(m=>({role:m.me?'user':'assistant',content:m.t})),{role:'user',content:img?[{type:'text',text:user},{type:'image_url',image_url:{url:img}}]:user}]})})});
+    const res=attempt.response;const actualGem=attempt.provider.id==='gemini';
+    if(!res.ok)throw Error(PROVIDERS[attempt.provider.id].name+' '+res.status+': '+(await res.text()).slice(0,300));
     await sse(res,j=>{
       if(j.error)throw Error(j.error.message);
       const c=j.candidates?.[0]||j.choices?.[0];
       const d=c?.delta?.content;
-      text+=gem?(c?.content?.parts||[]).map(p=>p.thought?'':p.text||'').join(''):Array.isArray(d)?d.map(x=>x.type==='text'?x.text:'').join(''):d||'';
+      text+=actualGem?(c?.content?.parts||[]).map(p=>p.thought?'':p.text||'').join(''):Array.isArray(d)?d.map(x=>x.type==='text'?x.text:'').join(''):d||'';
       finish=c?.finishReason||c?.finish_reason||finish;
       $('stream').textContent=text.slice(-1500);$('stream').scrollTop=1e9;
       if(Date.now()-last>900){last=Date.now();preview(new Map([...parse(text)].filter(([p])=>!files.has(p)||shown.has(p)).map(([p,f])=>[p,f.body])))}
