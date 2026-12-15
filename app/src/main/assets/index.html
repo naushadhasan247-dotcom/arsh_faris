@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NativeForge Studio</title>
 <script src="jszip.min.js"></script>
+<script>window.JSZip||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"><\/script>')</script>
 <style>
 :root{--bg:#08080a;--card:#111116;--line:#26262f;--txt:#f4f2ec;--mut:#b4b2bc;--gold:#e8c372}
 *{box-sizing:border-box}
@@ -135,8 +136,12 @@ html,body{max-width:100%;overflow-x:hidden}main>section,.card,.tab{min-width:0;m
 .provider-key-card h3{font-size:13px;margin:0 0 9px}.key-add-row{display:flex;gap:6px;align-items:center}.key-add-row input{min-width:0;flex:1;width:100%;font-size:11px}.key-add-row button{white-space:nowrap;font-size:10px;padding:0 9px;min-height:36px}
 .saved-key-list{display:grid;gap:6px;margin-top:9px}.saved-key{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:7px;border:1px solid var(--line);border-radius:10px;font-size:10px;min-width:0}.saved-key-main{display:flex;align-items:center;gap:6px;min-width:0}.saved-key-main span:first-child{font-weight:700;white-space:nowrap}.saved-key-main code{color:#a1a1b2;overflow:hidden;text-overflow:ellipsis}.saved-key-actions{display:flex;gap:4px;flex:none}.saved-key-actions button{font-size:9px;padding:4px 6px;min-height:26px}.saved-key.active{border-color:#10b98166}.key-status.off{color:#fbbf24;background:#f59e0b18}
 .model-picker{margin-top:9px}.model-picker label{display:block;margin-bottom:5px;font-size:11px;color:#a5b4fc}.model-picker input{width:100%}
-#gemini_api_key,#openrouter_api_key,#cohere_api_key,#groq_api_key,#grok_api_key,#mistral_api_key,#other_api_key,#gemini-extra{display:none!important}
+#gemini_api_key,#openrouter_api_key,#cohere_api_key,#groq_api_key, #gemini-extra{display:none!important}
 @media(max-width:520px){#provider-key-lists{grid-template-columns:1fr}.key-manager-head{flex-direction:column}.key-add-row button{font-size:9px}}
+.model-picker{position:relative}#model-suggest{position:absolute;left:0;right:0;top:100%;z-index:60;max-height:260px;overflow-y:auto;background:#15151d;border:1px solid #818cf8aa;border-radius:12px;box-shadow:0 18px 40px #000a;margin-top:4px}#model-suggest[hidden]{display:none}#model-suggest div{padding:11px 13px;cursor:pointer;font-size:13px;border-bottom:1px solid #ffffff0d;overflow-wrap:anywhere}#model-suggest div small{display:block;color:#9898aa}#model-suggest div.on,#model-suggest div:hover{background:#4f46e555}.inline-msg{display:block;margin:8px 0;color:#34d399;font-size:12px;line-height:1.5}.inline-msg.bad{color:#f87171}.inline-msg button{min-height:32px;margin-left:8px}
+#pv-errors{border:1px solid #c65b5b;border-radius:12px;padding:10px;margin:8px 0;background:#2a1215}#pv-errors[hidden]{display:none}#pv-error-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#fca5a5;margin:0 0 8px;max-height:110px;overflow:auto}
+body.pv-full{overflow:hidden}body.pv-full *:has(.phone){backdrop-filter:none!important;transform:none!important;animation:none!important}body.pv-full .phone{position:fixed!important;inset:0!important;z-index:9998!important;width:100vw!important;max-width:none!important;height:100dvh!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important}body.pv-full .phone:before,body.pv-full .phone:after{display:none!important}body.pv-full .phone #view{width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;border-radius:0!important}
+#pv-close{position:fixed;right:10px;top:10px;z-index:9999;opacity:.9}#pv-close[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -154,10 +159,11 @@ html,body{max-width:100%;overflow-x:hidden}main>section,.card,.tab{min-width:0;m
   <div class="tab on" id="chat">
     <div id="log"><div class="msg">Assalam o alaikum! Pehle API Keys tab mein key daalo.</div></div>
     <pre id="stream"></pre>
-    <label for="provider">AI model (🟢 = key saved)</label>
-    <select id="provider"></select>
+    <button id="pv-jump" type="button" style="width:100%">▶ Live preview dekho</button>
+    <label for="model-select">AI model (🟢 = key saved)</label>
+    <select id="model-select"><option value="gemini:gemini-flash-latest">⚪ Gemini Flash Latest</option><option value="gemini:gemini-2.5-flash">⚪ Gemini 2.5 Flash</option><option value="gemini:gemini-2.5-pro">⚪ Gemini 2.5 Pro</option><option value="openrouter:openrouter/free">⚪ OpenRouter: Auto Free (openrouter/free)</option><option value="openrouter:qwen/qwen-2.5-coder-32b-instruct">⚪ OpenRouter: Qwen 2.5 Coder 32B</option><option value="openrouter:deepseek/deepseek-r1">⚪ OpenRouter: DeepSeek R1</option><option value="cohere:command-a-03-2025">⚪ Cohere: command-a-03-2025</option><option value="groq:openai/gpt-oss-120b">⚪ Groq: openai/gpt-oss-120b</option><option value="groq:llama-3.3-70b-versatile">⚪ Groq: llama-3.3-70b-versatile</option></select><input type="hidden" id="provider" value="gemini">
     <div id="shotbox" class="row" hidden><img id="shotimg" alt="Chuni hui photo" style="height:72px;border-radius:10px"><button id="shotx">✕</button></div>
-    <div class="model-picker"><label for="model-selector">Search / choose model</label><input id="model-selector" list="model-options" autocomplete="off" placeholder="Type model name or provider…"><datalist id="model-options"></datalist><input id="custom-model-id" autocomplete="off" placeholder="Custom Model ID" hidden></div>
+    <div class="model-picker"><label for="model-selector">Search / choose model</label><input id="model-selector" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="model-suggest" placeholder="Model ya provider ka naam likho…"><div id="model-suggest" role="listbox" hidden></div></div>
     <textarea id="prompt" rows="3" aria-label="Message" placeholder="Message…" style="margin-top:8px"></textarea>
     <div class="row" style="align-items:center">
       <label style="margin:0;display:flex;gap:6px;align-items:center"><input id="speak" type="checkbox" style="width:auto">🔊 Aawaz mein jawab</label>
@@ -236,7 +242,11 @@ html,body{max-width:100%;overflow-x:hidden}main>section,.card,.tab{min-width:0;m
     <label for="cohere_api_key">Cohere API Key</label><input id="cohere_api_key" type="password" autocomplete="off">
     <label for="cohere_model">Cohere model</label><input id="cohere_model" list="cohere_list" value="command-a-03-2025" autocapitalize="off"><datalist id="cohere_list"><option value="command-a-03-2025"><option value="command-r-plus"></datalist>
     <p><small>OpenAI-compatible endpoint: Cohere Compatibility API.</small></p>
+    <div class="row"><button data-load="cohere">Cohere models load karo</button></div>
+    <h2 style="margin-top:18px">Groq</h2>
     <input id="groq_api_key" type="password" autocomplete="off" hidden>
+    <label for="groq_model">Groq model ID</label><input id="groq_model" list="groq_list" autocapitalize="off" placeholder="openai/gpt-oss-120b"><datalist id="groq_list"></datalist>
+    <div class="row"><button data-load="groq">Groq models load karo</button></div>
     <label for="grok_api_key">Grok (xAI) API Key</label><input id="grok_api_key" type="password" autocomplete="off">
     <label for="grok_model">Grok model ID</label><input id="grok_model" list="grok_list" autocapitalize="off"><datalist id="grok_list"><option value="grok-4.3"></datalist>
     <div class="row"><button data-load="grok">Grok models load karo</button></div>
@@ -362,6 +372,9 @@ html,body{max-width:100%;overflow-x:hidden}main>section,.card,.tab{min-width:0;m
 <section class="card">
   <h2>Live Studio Preview</h2>
   <div class="preview-switch"><button id="mweb" class="on">⚡ Instant Preview</button><button id="mreal">📱 Real Android (Appetize)</button></div>
+  <div class="row"><button class="gold" id="pv-run" type="button">▶ Chalao / Reload</button><button id="pv-full" type="button">⛶ Full screen</button><button id="pv-home" type="button">⌂ Home page</button></div>
+  <div id="pv-errors" hidden><pre id="pv-error-text"></pre><button id="pv-fix" type="button">🛠 AI se theek karwao</button></div>
+  <button id="pv-close" type="button" hidden>✕ Band karo</button>
   <div class="row"><button id="make-preview">Generate Interactive Live Preview</button></div>
   <p id="nstat" hidden><small>Push karo, ya "Real app" dobara dabao.</small></p>
   <div id="preview-tools"><select id="device-size" aria-label="Preview device size"><option value="compact">Compact Phone</option><option value="standard" selected>Standard Android</option><option value="large">Large Pro</option></select><select id="screen-jump" aria-label="Jump to screen"><option value="">All detected screens</option></select><button id="inspect-toggle" type="button">Inspect / Edit: OFF</button></div><div id="inspect-hint" aria-live="polite">Preview ready · select Inspect / Edit to choose an element.</div>
@@ -369,6 +382,70 @@ html,body{max-width:100%;overflow-x:hidden}main>section,.card,.tab{min-width:0;m
   <div class="phone">
     <iframe id="view" sandbox="allow-scripts allow-forms allow-modals" title="Web preview"></iframe>
     <iframe id="native" hidden title="Real app on Appetize" allow="autoplay; clipboard-write"></iframe>
+  </div>
+</section>
+<style id="nf-native-studio-style">
+#nfn{grid-column:1/-1}
+#nfn .nfn-grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:14px}
+@media(max-width:800px){#nfn .nfn-grid{grid-template-columns:minmax(0,1fr)}}
+#nfn .seg2{display:flex;gap:6px;flex-wrap:wrap}
+#nfn .seg2 button.on{background:var(--gold);color:#14100a}
+#nfn-wrap{margin:10px auto;border:6px solid #2c2c34;border-radius:30px;overflow:hidden;background:#000;width:fit-content;max-width:100%}
+#nfn-screen{width:360px;height:700px;transform-origin:0 0;position:relative;display:flex;flex-direction:column;font:14px Roboto,system-ui,sans-serif;line-height:1.25;color:#1c1b1f;background:#fff}
+#nfn-bar{padding:16px;font-size:20px;font-weight:500;flex:none}
+#nfn-body{flex:1;min-height:0;overflow:auto;position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#nfn-screen *{box-sizing:border-box}
+#nfn-screen .av{position:relative;min-width:0;min-height:0;overflow:hidden;flex-shrink:0;margin:0;padding:0}
+#nfn-screen input.av,#nfn-screen select.av{font:inherit;width:auto;border:0;border-bottom:1px solid #777;border-radius:0;background:transparent;color:inherit;padding:10px 4px}
+#nfn-screen.design .av{cursor:pointer}
+#nfn-screen .sel{outline:2px solid #ff2d95!important;outline-offset:-2px}
+#nfn-screen .unk{border:1px dashed #c77700;font-size:11px;color:#c77700;padding:6px}
+#nfn-toast{position:absolute;left:24px;right:24px;bottom:30px;background:#323232;color:#fff;padding:12px;border-radius:24px;text-align:center;z-index:9}
+.nfn-box{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.nfn-box summary{cursor:pointer;font-weight:700}
+#nfn-log{max-height:150px;overflow:auto;white-space:pre-wrap;font:12px ui-monospace,monospace;color:var(--mut)}
+#nfn-colors label{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#nfn-colors input{width:64px;height:40px;padding:2px}
+#nfn-literals label{text-transform:none;letter-spacing:0;overflow-wrap:anywhere}
+</style>
+<section class="card" id="nfn">
+  <h2>🧩 Pure Native Studio — XML / Kotlin / Java</h2>
+  <p><small>यह ब्राउज़र सिम्युलेशन है, असली Android runtime नहीं। हर बदलाव सीधे प्रोजेक्ट की XML / Kotlin / Java फ़ाइलों में लिखा जाता है, फिर "ZIP download" या GitHub push में वही जाता है। Jetpack Compose और कोड से बना UI यहाँ नहीं दिखता।</small></p>
+  <div class="row"><button class="gold" id="nfn-open">▶ प्रोजेक्ट लोड / रीलोड</button><button id="nfn-zip">⬇ ZIP download</button></div>
+  <div class="msg" id="nfn-status" style="margin-top:10px">पहले Files / ZIP टैब में Android प्रोजेक्ट ZIP डालें।</div>
+  <div class="nfn-grid">
+    <div>
+      <label for="nfn-layout">Screen (layout XML)</label><select id="nfn-layout"></select>
+      <div class="seg2 row"><button id="nfn-run" class="on">▶ Run</button><button id="nfn-design">✎ Design</button><button id="nfn-back">← Back</button><button id="nfn-night">🌙 Dark</button></div>
+      <div id="nfn-wrap"><div id="nfn-screen"><div id="nfn-bar"></div><div id="nfn-body"></div><div id="nfn-toast" hidden></div></div></div>
+      <div id="nfn-log"></div>
+    </div>
+    <div>
+      <details class="nfn-box" open><summary>✎ चुना हुआ View</summary>
+        <div id="nfn-none"><small>Design mode में किसी view पर टैप करें।</small></div>
+        <div id="nfn-props" hidden>
+          <small id="nfn-where"></small>
+          <div id="nfn-fields"></div>
+          <label>कोई भी दूसरा attribute</label>
+          <div class="row"><input id="nfn-an" placeholder="android:elevation" autocapitalize="off"><input id="nfn-av" placeholder="4dp" autocapitalize="off"></div>
+          <div class="row"><button class="gold" id="nfn-apply">फ़ाइल में Save</button><button id="nfn-del">View हटाओ</button><button id="nfn-src">XML खोलो</button></div>
+          <div class="row"><select id="nfn-newtag" style="width:auto"><option>TextView</option><option>Button</option><option>EditText</option><option>ImageView</option><option>Switch</option></select><button id="nfn-add">इसके अंदर / बाद में जोड़ो</button></div>
+        </div>
+      </details>
+      <details class="nfn-box"><summary>🎨 Theme colors (colors.xml)</summary><div id="nfn-colors"></div><div class="row"><button class="gold" id="nfn-colorsave">Colors Save</button></div></details>
+      <details class="nfn-box" open><summary>🤖 Model और App Settings</summary>
+        <label for="nfn-provider">Provider</label><select id="nfn-provider"><option>gemini</option><option>openrouter</option><option>cohere</option><option>groq</option><option>grok</option><option>mistral</option><option>other</option></select>
+        <label for="nfn-model">Model ID</label><input id="nfn-model" autocapitalize="off">
+        <label for="nfn-temp">Temperature</label><input id="nfn-temp" inputmode="decimal" value="0.7">
+        <label for="nfn-max">Max output tokens</label><input id="nfn-max" inputmode="numeric" value="2048">
+        <label for="nfn-sys">System prompt</label><textarea id="nfn-sys" rows="3"></textarea>
+        <label for="nfn-extra">अन्य settings / features (हर लाइन: name=value)</label><textarea id="nfn-extra" rows="3" placeholder="feature_voice=true"></textarea>
+        <div id="nfn-literals"></div>
+        <div class="row"><button class="gold" id="nfn-msave">प्रोजेक्ट में Save</button></div>
+        <p><small>API key कभी फ़ाइल में नहीं लिखी जाती।</small></p>
+      </details>
+      <details class="nfn-box" open><summary>✔ Build से पहले जाँच</summary><div class="row"><button id="nfn-verify">Verify करो</button></div><div class="msg" id="nfn-report" style="margin-top:8px">अभी जाँच नहीं हुई।</div></details>
+    </div>
   </div>
 </section>
 </main>
@@ -405,7 +482,7 @@ function open_(){
   $('code').disabled=v===undefined||typeof v!=='string';
   $('code').value=v===undefined?'':typeof v==='string'?v:'(binary file, edit nahi hoti)';
 }
-$('pick').onchange=()=>{open_();preview()};
+$('pick').onchange=()=>{open_();pvPage=/\.html?$/i.test($('pick').value)?$('pick').value:null;preview()};
 $('code').oninput=()=>{files.set($('pick').value,$('code').value);saveProject();clearTimeout(timer);timer=setTimeout(preview,300)};
 $('newfile').onclick=()=>{const p=(prompt('File ka naam','index.html')||'').trim();if(!safe(p))return;if(!files.has(p))files.set(p,'');refresh(p)};
 $('delfile').onclick=()=>{const p=$('pick').value;if(p&&confirm(p+' delete karein?')){files.delete(p);refresh()}};
@@ -456,9 +533,9 @@ $('zip').onchange=async e=>{
   const picked=[...e.target.files];if(!picked.length)return;
   try{
     const r=await addPickedFiles(picked,{replaceOnSingleZip:true});
-    $('zippush').hidden=!files.size;refresh(files.has('index.html')?'index.html':undefined);
+    pvPage=null;$('zippush').hidden=!files.size;refresh(files.has('index.html')?'index.html':undefined);showPreview();
     const scan=scanAndroidProject();renderZipSummary(scan);
-    if(scan.android){generateAndroidPreview(true);mode(false);if(providerCandidates().length)Promise.resolve().then(()=>generate('Analyze this imported Android ZIP using every available layout, Compose screen, MainActivity/navigation source, colors.xml and strings.xml. Update ONLY preview.html to provide the closest source-grounded interactive screen reconstruction, with matching screen navigation, working controls and responsive top/middle/bottom anchoring. Preserve every native source and integration. Clearly avoid inventing screens or claiming pixel-perfect runtime parity.'))}
+    if(scan.android){if(!files.has('preview.html'))generateAndroidPreview(true);else preview();mode(false);if(providerCandidates().length)Promise.resolve().then(()=>generate('Analyze this imported Android ZIP using every available layout, Compose screen, MainActivity/navigation source, colors.xml and strings.xml. Update ONLY preview.html to provide the closest source-grounded interactive screen reconstruction, with matching screen navigation, working controls and responsive top/middle/bottom anchoring. Preserve every native source and integration. Clearly avoid inventing screens or claiming pixel-perfect runtime parity.'))}
     $('zipinfo').textContent=(r.replaced?r.added+' files unzip ho gayi.':r.added+' files add ho gayi ('+picked.length+' chuni hui, ZIP unzip ho kar).')+(r.skipped.length?' Secret/unsafe files chhod di: '+r.skipped.join(', '):'');
   }catch(err){$('zipinfo').textContent='ZIP nahi khuli: '+err.message}
   e.target.value='';
@@ -533,19 +610,148 @@ ${'</scr'+'ipt>'}</body></html>`;
 }
 $('make-preview').onclick=()=>{generateAndroidPreview(true);mode(false)};
 
-function preview(extra){
-  const all=extra?new Map([...files,...extra]):files;
-  const sel=$('pick').value;
-  const page=/\.html?$/i.test(sel)&&all.has(sel)?sel:[...all.keys()].find(p=>/(^|\/)index\.html$/i.test(p))||(all.has('preview.html')?'preview.html':null);
-  if(!page){if(isAndroid()){generateAndroidPreview(false);return}$('view').srcdoc='<body style="font-family:sans-serif;padding:24px;color:#aaa;background:#09090b">'+(all.size?'Is project ka preview nahi ho sakta.':'Yahan aapka app dikhega.')+'</body>';return}
-  const dir=page.slice(0,page.lastIndexOf('/')+1);
-  const find=u=>{if(/^([a-z]+:|\/\/|#)/i.test(u))return null;try{const p=decodeURIComponent(new URL(u,'http://x/'+dir).pathname.slice(1));return all.has(p)?p:null}catch{return null}};
-  const doc=new DOMParser().parseFromString(dec.decode(bytes(all.get(page))),'text/html');
-  doc.querySelectorAll('link[rel="stylesheet"][href]').forEach(l=>{const p=find(l.getAttribute('href'));if(p){const s=doc.createElement('style');s.textContent=dec.decode(bytes(all.get(p)));l.replaceWith(s)}});
-  doc.querySelectorAll('script[src]').forEach(el=>{const p=find(el.getAttribute('src'));if(p){const type=el.getAttribute('type')==='module'?'module':'text/javascript';el.setAttribute('src','data:text/javascript;base64,'+b64(bytes(all.get(p))));el.setAttribute('type',type);if(el.hasAttribute('defer')||type==='module')el.defer=true}});
-  doc.querySelectorAll('img[src]').forEach(el=>{const p=find(el.getAttribute('src'));if(p){const x=p.split('.').pop().toLowerCase();el.src='data:image/'+(x==='svg'?'svg+xml':x==='jpg'?'jpeg':x)+';base64,'+b64(bytes(all.get(p)))}});
-  $('view').srcdoc='<!doctype html>'+doc.documentElement.outerHTML;
+/* universal live preview: static sites, ES modules, React/TS (compiled in the browser) */
+const MIME={html:'text/html',htm:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',json:'application/json',txt:'text/plain',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',ico:'image/x-icon',mp3:'audio/mpeg',wav:'audio/wav',mp4:'video/mp4',webm:'video/webm',woff:'font/woff',woff2:'font/woff2',ttf:'font/ttf',wasm:'application/wasm'};
+const extOf=p=>p.split('.').pop().toLowerCase();
+let pvPage=null,pvSeq=0,pvErrors=[],tsLoad=null;
+const loadTS=()=>tsLoad??=new Promise((ok,no)=>{if(window.ts)return ok(window.ts);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/typescript@5.4.5/lib/typescript.js';s.onload=()=>ok(window.ts);s.onerror=()=>{tsLoad=null;s.remove();no(Error('React/TypeScript compiler load nahi hua. Internet check karke ↻ dabao.'))};document.head.append(s)});
+function pickPage(all){
+  if(pvPage&&all.has(pvPage))return pvPage;
+  if(isAndroid())return all.has('preview.html')?'preview.html':null;
+  const htmls=[...all.keys()].filter(p=>/\.html?$/i.test(p));
+  const rank=p=>(/(^|\/)index\.html?$/i.test(p)?0:100)+(/(^|\/)(dist|build)\/index\.html$/i.test(p)?-10:0)+p.split('/').length;
+  const best=htmls.filter(p=>/(^|\/)index\.html?$/i.test(p)).sort((a,b)=>rank(a)-rank(b))[0];
+  return best||(all.has('preview.html')?'preview.html':htmls[0]||null);
 }
+function showMessage(text){$('view').srcdoc='<body style="font:15px/1.6 sans-serif;padding:28px;color:#bbb;background:#09090b;white-space:pre-wrap">'+text.replace(/[&<]/g,c=>c==='&'?'&amp;':'&lt;')+'</body>'}
+function whyNoPreview(all){
+  const has=re=>[...all.keys()].some(p=>re.test(p));
+  if(!all.size)return 'Yahan aapka app live chalega.\nZIP daalo ya AI se app banwao.';
+  const kind=has(/pubspec\.yaml$/)?'Flutter':has(/\.vue$/)?'Vue':has(/\.svelte$/)?'Svelte':has(/(^|\/)next\.config\./)?'Next.js':has(/\.swift$/)?'iOS (Swift)':has(/\.py$/)?'Python':'Is';
+  return kind+' project seedha browser mein nahi chal sakta.\n\nAI se bolo: "is project ka preview.html banao" — phir yahan live dekh sakte ho.';
+}
+function paintErrors(){const box=$('pv-errors');box.hidden=!pvErrors.length;$('pv-error-text').textContent=pvErrors.slice(-5).join('\n')}
+function addError(t){if(!pvErrors.includes(t)){pvErrors.push(String(t).slice(0,300));paintErrors()}}
+/* runs inside the preview frame */
+function previewShim(A,dir){
+  const post=m=>parent.postMessage(m,'*'),err=t=>post({type:'nf-error',text:String(t)});
+  for(const n of ['localStorage','sessionStorage']){try{window[n].length}catch{const m=new Map();Object.defineProperty(window,n,{configurable:true,value:{getItem:k=>m.has(String(k))?m.get(String(k)):null,setItem:(k,v)=>{m.set(String(k),String(v))},removeItem:k=>{m.delete(String(k))},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}}})}}
+  window.process=window.process||{env:{NODE_ENV:'development'}};
+  const find=u=>{if(typeof u!=='string'||/^([a-z]+:|\/\/|#)/i.test(u))return null;const c=u.split(/[?#]/)[0].replace(/^(\.?\/)+/,'');return [dir+c,c,dir+'public/'+c].find(k=>k in A)||null};
+  const F=window.fetch;window.fetch=(u,o)=>{const k=find(typeof u==='string'?u:u&&u.url);return F(k?A[k]:u,k?undefined:o)};
+  const O=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u,...r){const k=find(String(u));return O.call(this,m,k?A[k]:u,...r)};
+  const fix=el=>{const s=el.getAttribute&&el.getAttribute('src'),k=s&&find(s);if(k)el.setAttribute('src',A[k])};
+  new MutationObserver(l=>l.forEach(m=>{if(m.type==='attributes')fix(m.target);else m.addedNodes.forEach(n=>{if(n.nodeType===1){fix(n);n.querySelectorAll('[src]').forEach(fix)}})})).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});
+  addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||e.defaultPrevented)return;const h=a.getAttribute('href');
+    if(h.startsWith('#')){e.preventDefault();location.hash=h;return}
+    if(/^(mailto|tel|javascript):/i.test(h))return;e.preventDefault();const k=find(h);if(k&&/\.html?$/i.test(k))post({type:'nf-nav',page:k})});
+  addEventListener('error',e=>{if(e.message)err(e.message+(e.lineno?' (line '+e.lineno+')':''));else if(e.target&&e.target.src&&!/^data:image/.test(e.target.src))err('Load nahi hua: '+e.target.src.slice(0,90))},true);
+  addEventListener('unhandledrejection',e=>err(e.reason&&e.reason.message||e.reason));
+  const ce=console.error;console.error=(...a)=>{err(a.map(x=>x&&x.message||x).join(' '));ce.apply(console,a)};
+}
+async function buildPage(all,page){
+  const dir=page.slice(0,page.lastIndexOf('/')+1), root=dir.replace(/(^|\/)public\/$/,'$1');
+  const text=p=>{const v=all.get(p);return typeof v==='string'?v:dec.decode(v)};
+  const url=p=>dataUrl(all.get(p),MIME[extOf(p)]||'application/octet-stream');
+  function resolve(spec,from){
+    if(/^([a-z]+:|\/\/|#)/i.test(spec))return null;
+    let base=from,s=spec.split(/[?#]/)[0];
+    if(s.startsWith('@/')){base=root+'src/';s=s.slice(2)}else if(s.startsWith('/')){base=root;s=s.slice(1)}
+    let p;try{p=decodeURIComponent(new URL(s,'http://x/'+base).pathname.slice(1))}catch{return null}
+    const pub=spec.startsWith('/')?root+'public/'+s:null, ex=['.js','.jsx','.ts','.tsx','.mjs','.json'];
+    return [p,pub,...ex.map(e=>p+e),...ex.map(e=>p+'/index'+e)].find(k=>k&&all.has(k))||null;
+  }
+  let pkg={};try{const k=[root+'package.json','package.json'].find(x=>all.has(x));if(k)pkg=JSON.parse(text(k))}catch{}
+  const deps={...pkg.devDependencies,...pkg.dependencies}, react=!!deps.react||[...all.keys()].some(p=>/\.(jsx|tsx)$/i.test(p));
+  const imports={}, seen=new Set();let tailwind=0;
+  const ver=n=>{const v=String(deps[n]||'').match(/\d+(\.\d+){0,2}/);return v?'@'+v[0]:''};
+  function bare(spec){
+    const parts=spec.split('/'),name=spec.startsWith('@')?parts.slice(0,2).join('/'):parts[0],sub=spec.slice(name.length);
+    const v=ver(name)||(name==='react'||name==='react-dom'?'@18.3.1':'');
+    imports[spec]='https://esm.sh/'+name+v+sub+(name==='react'?'':name==='react-dom'?'?external=react':'?external=react,react-dom');
+  }
+  if(react)['react','react/jsx-runtime','react-dom','react-dom/client'].forEach(bare);
+  const cssURLs=(css,from)=>css.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g,(m,q,u)=>{const p=resolve(u,from);return p?'url("'+url(p)+'")':m});
+  function cssText(p,done=new Set()){
+    if(done.has(p))return '';done.add(p);const from=p.slice(0,p.lastIndexOf('/')+1);
+    let css=text(p).replace(/@import\s+(?:url\()?\s*['"]([^'"]+)['"]\s*\)?[^;]*;/g,(m,u)=>{if(u==='tailwindcss'){tailwind=4;return m}const q=resolve(u,from);return q?cssText(q,done):m});
+    if(!tailwind&&/@tailwind\s|@apply\s/.test(css))tailwind=3;
+    return cssURLs(css,from);
+  }
+  const isTw=css=>/@tailwind\s|@apply\s|@import\s+['"]tailwindcss/.test(css);
+  const RX=/((?:^|[;\n}])\s*(?:import|export)(?:[\s\w$*{},]*?\bfrom)?\s*|\bimport\s*\(\s*)(["'])([^"'\n]+)\2/g;
+  async function rewrite(code,from){
+    const found=[...code.matchAll(RX)].map(m=>m[3]), map={};
+    for(const s of found){
+      if(s in map)continue;const p=resolve(s,from);
+      if(p){await addModule(p);map[s]='vfs/'+p}
+      else if(/^(@\/|\.|\/)/.test(s))addError('File nahi mili: "'+s+'" ('+(from||'root')+')');
+      else if(!/^([a-z]+:|\/\/)/i.test(s)){bare(s);map[s]=s}
+    }
+    return code.replace(RX,(m,a,q,s)=>a+q+(map[s]||s)+q);
+  }
+  async function addModule(p){
+    if(seen.has(p))return;seen.add(p);const e=extOf(p),from=p.slice(0,p.lastIndexOf('/')+1);let code;
+    if(e==='css'){const css=cssText(p);code='const s=document.createElement("style");'+(isTw(css)?'s.type="text/tailwindcss";':'')+'s.textContent='+JSON.stringify(css)+';document.head.append(s);export default new Proxy({},{get:(_,k)=>String(k)});'}
+    else if(e==='json')code='export default '+(text(p).trim()||'null')+';';
+    else if(!/^(js|jsx|ts|tsx|mjs)$/.test(e))code='export default '+JSON.stringify(url(p))+';';
+    else{
+      code=text(p);
+      if(/^(jsx|ts|tsx)$/.test(e)||(react&&e==='js'&&/<[A-Za-z>\/]/.test(code))){
+        const ts=await loadTS();
+        const out=ts.transpileModule(code,{fileName:e==='js'?p+'x':p,reportDiagnostics:true,compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.ReactJSX,isolatedModules:true,esModuleInterop:true}});
+        const bad=out.diagnostics?.[0];if(bad)addError(p+': '+ts.flattenDiagnosticMessageText(bad.messageText,' '));
+        code=out.outputText;
+      }
+      code=code.replace(/\bimport\.meta\.env\b/g,'({MODE:"development",DEV:true,PROD:false,BASE_URL:"./"})');
+      code=await rewrite(code,from);
+    }
+    imports['vfs/'+p]=dataUrl(code,'text/javascript');
+  }
+  const doc=new DOMParser().parseFromString(text(page),'text/html');
+  doc.querySelectorAll('script[type="importmap"]').forEach(s=>{try{Object.assign(imports,JSON.parse(s.textContent).imports)}catch{}s.remove()});
+  doc.querySelectorAll('link[rel~="stylesheet"][href]').forEach(l=>{const p=resolve(l.getAttribute('href'),dir);if(p){const s=doc.createElement('style'),css=cssText(p);if(isTw(css))s.type='text/tailwindcss';s.textContent=css;l.replaceWith(s)}});
+  doc.querySelectorAll('style').forEach(s=>s.textContent=cssURLs(s.textContent,dir));
+  doc.querySelectorAll('[style*="url("]').forEach(el=>el.setAttribute('style',cssURLs(el.getAttribute('style'),dir)));
+  const scripts=[...doc.querySelectorAll('script')];
+  /* Create React App: public/index.html has no script tag */
+  if(react&&!doc.querySelector('script[src]')&&dir!==root){const entry=resolve('./src/index',root);if(entry){const s=doc.createElement('script');s.type='module';s.setAttribute('src','/'+entry.slice(root.length));doc.body.append(s);scripts.push(s)}}
+  for(const el of scripts){
+    const src=el.getAttribute('src'), module=el.type==='module';
+    if(src){const p=resolve(src,dir);if(!p){if(!/^([a-z]+:|\/\/)/i.test(src))addError('Script file nahi mili: '+src);continue}
+      if(module||/\.(jsx|ts|tsx)$/i.test(p)){await addModule(p);el.removeAttribute('src');el.removeAttribute('crossorigin');el.type='module';el.textContent='import "vfs/'+p+'";'}
+      else{el.setAttribute('src',url(p));el.removeAttribute('integrity')}}
+    else if(module)el.textContent=await rewrite(el.textContent,dir);
+  }
+  doc.querySelectorAll('img[src],source[src],video[src],audio[src],input[src],link[href]:not([rel~="stylesheet"])').forEach(el=>{const a=el.hasAttribute('src')?'src':'href',p=resolve(el.getAttribute(a),dir);if(p)el.setAttribute(a,url(p))});
+  const assets={};let size=0;for(const [p,v] of all){if(SECRET.test(p)||/\.(kt|java|gradle|jsx|tsx|ts)$/i.test(p)||!MIME[extOf(p)])continue;size+=v.length;if(size>12e6)break;assets[p]=url(p)}
+  const script=(body,type)=>{const s=doc.createElement('script');if(type)s.type=type;s.textContent=body;return s};
+  const head=[script('('+previewShim.toString()+')('+JSON.stringify(assets).replace(/</g,'\\u003c')+','+JSON.stringify(dir)+')')];
+  if(Object.keys(imports).length)head.push(script(JSON.stringify({imports}).replace(/</g,'\\u003c'),'importmap'));
+  if(tailwind){const s=doc.createElement('script');s.src=tailwind===4?'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4':'https://cdn.tailwindcss.com';head.push(s)}
+  if(!doc.querySelector('meta[name="viewport"]')){const m=doc.createElement('meta');m.name='viewport';m.content='width=device-width,initial-scale=1';head.push(m)}
+  const charset=doc.createElement('meta');charset.setAttribute('charset','utf-8');
+  doc.head.prepend(charset,...head);
+  return '<!doctype html>'+doc.documentElement.outerHTML;
+}
+async function preview(extra){
+  const all=extra?new Map([...files,...extra]):files, seq=++pvSeq, page=pickPage(all);
+  pvErrors=[];paintErrors();
+  if(!page){if(isAndroid()){generateAndroidPreview(false);return}showMessage(whyNoPreview(all));return}
+  try{const html=await buildPage(all,page);if(seq===pvSeq)$('view').srcdoc=html}
+  catch(e){if(seq===pvSeq){showMessage('Preview nahi chala: '+e.message);addError(e.message)}}
+}
+const dataUrl=(v,mime)=>'data:'+mime+(/^text|json/.test(mime)?';charset=utf-8':'')+';base64,'+b64(bytes(v));
+function showPreview(){mode(false);$('mweb').classList.add('on');$('mreal').classList.remove('on');document.querySelector('.phone').scrollIntoView({behavior:'smooth',block:'start'})}
+function fullPreview(on){document.body.classList.toggle('pv-full',on);$('pv-close').hidden=!on}
+window.addEventListener('message',e=>{if(e.source!==$('view').contentWindow||!e.data)return;if(e.data.type==='nf-error')addError(e.data.text);if(e.data.type==='nf-nav'&&files.has(e.data.page)){pvPage=e.data.page;preview()}});
+$('pv-run').onclick=()=>{mode(false);preview()};
+$('pv-home').onclick=()=>{pvPage=null;mode(false);preview()};
+$('pv-full').onclick=()=>{mode(false);fullPreview(true)};
+$('pv-close').onclick=()=>fullPreview(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fullPreview(false)});
+$('pv-fix').onclick=()=>{if(busy)return;const t=pvErrors.join('\n');document.querySelector('nav button[data-tab="chat"]').click();$('log').scrollIntoView({block:'center'});generate('The live preview shows these errors. Fix them with the smallest possible edits, keeping all features:\n'+t)};
+$('pv-jump').onclick=showPreview;
 
 
 /* Preview device presets, screen navigation and click-to-edit handoff. */
@@ -577,7 +783,7 @@ const PROVIDERS={
   gemini:{name:'Google Gemini',model:'gemini-flash-latest'},
   openrouter:{name:'OpenRouter',url:'https://openrouter.ai/api/v1',model:'~anthropic/claude-sonnet-latest'},
   cohere:{name:'Cohere Command',url:'https://api.cohere.com/compatibility/v1',model:'command-a-03-2025'},
-  groq:{name:'Groq',url:'https://api.groq.com/openai/v1',model:'llama-3.3-70b-versatile'},
+  groq:{name:'Groq',url:'https://api.groq.com/openai/v1',model:'openai/gpt-oss-120b'},
   grok:{name:'Grok (xAI)',url:'https://api.x.ai/v1',model:'grok-4.3'},
   mistral:{name:'Mistral AI',url:'https://api.mistral.ai/v1',model:'mistral-large-latest'},
   other:{name:'Other (custom)',model:''}
@@ -599,16 +805,36 @@ function renderKeyLists(){
    const n=document.createElement('span');n.textContent='Key #'+(index+1);const mask=document.createElement('code');mask.textContent=entry.value.slice(0,4)+'••••'+entry.value.slice(-4);
    const status=document.createElement('span');status.className='key-status'+(entry.active?'':' off');status.textContent=entry.active?'ACTIVE':'PAUSED';main.append(n,mask,status);
    const actions=document.createElement('div');actions.className='saved-key-actions';const toggle=document.createElement('button');toggle.type='button';toggle.textContent=entry.active?'Pause':'Activate';toggle.onclick=()=>{entry.active=!entry.active;persistKeyVault();renderKeyLists();dots()};
-   const del=document.createElement('button');del.type='button';del.textContent='Delete';del.onclick=()=>{keyVault[id].splice(index,1);persistKeyVault();renderKeyLists();dots()};actions.append(toggle,del);row.append(main,actions);host.append(row)});
+   const del=document.createElement('button');del.type='button';del.textContent='Delete';del.onclick=()=>{keyVault[id].splice(index,1);forgetKey(id,entry.value);persistKeyVault();renderKeyLists();dots()};actions.append(toggle,del);row.append(main,actions);host.append(row)});
   if(!entries.length){const e=document.createElement('small');e.textContent='No keys added yet.';e.style.color='#85859a';host.append(e)}
  }
  $('total-key-count').textContent=total+' keys';
 }
-function addProviderKey(id){const input=document.querySelector('[data-new-key="'+id+'"]'),value=input.value.trim();if(!value){input.focus();return}keyVault[id]??=[];if(!keyVault[id].some(k=>k.value===value))keyVault[id].push({value,active:true});input.value='';persistKeyVault();renderKeyLists();dots()}
+function inlineNote(after,text,bad){let m=after.nextElementSibling;if(!m?.classList.contains('inline-msg')){m=document.createElement('small');m.className='inline-msg';m.setAttribute('aria-live','polite');after.after(m)}m.classList.toggle('bad',!!bad);m.textContent=text;return m}
+function forgetKey(id,value){const f=$(id+'_api_key');if(f&&f.value.trim()===value){f.value='';try{localStorage.removeItem(id+'_api_key')}catch{}}
+ if(id==='gemini'){const x=$('gemini-extra');x.value=x.value.split(/\r?\n/).filter(v=>v.trim()!==value).join('\n')}}
+function vaultAdd(id,value){keyVault[id]??=[];const old=keyVault[id].find(k=>k.value===value);if(old)old.active=true;else keyVault[id].push({value,active:true})}
+function savedNote(id,row,extra){const on=$('remember').checked;
+ const m=inlineNote(row,(on?'✓ Key save ho gayi (is phone par).':'✓ Key add ho gayi — abhi sirf is session ke liye.')+(extra?' '+extra:''));
+ if(!on){const b=document.createElement('button');b.type='button';b.textContent='Phone par save karo';b.onclick=()=>{$('remember').checked=true;store();inlineNote(row,'✓ Key save ho gayi (is phone par).'+(extra?' '+extra:''))};m.append(b)}}
+async function addProviderKey(id){const input=document.querySelector('[data-new-key="'+id+'"]'),row=input.parentElement,value=input.value.trim();if(!value){inlineNote(row,'Pehle key paste karo.',true);input.focus();return}
+ vaultAdd(id,value);input.value='';if($('remember').checked)store();renderKeyLists();dots();savedNote(id,row,'Models load ho rahe hain…');
+ try{const n=await loadModels(id,value);savedNote(id,row,n+' models aa gaye — Chat tab mein chuno.')}catch(e){savedNote(id,row,'Lekin models load nahi hue: '+e.message)}}
 document.querySelectorAll('[data-add-key]').forEach(b=>b.onclick=()=>addProviderKey(b.dataset.addKey));
 document.querySelectorAll('[data-new-key]').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addProviderKey(i.dataset.newKey)}}));
 function providerHasKeys(id){return id==='gemini'?geminiKeys().length>0:((keyVault[id]||[]).some(k=>k.active)||!!$(id+'_api_key')?.value.trim())}
-function dots(){const cur=$('provider').value||'gemini';$('provider').replaceChildren(...Object.entries(PROVIDERS).map(([id,p])=>new Option((providerHasKeys(id)?'🟢 ':'⚪ ')+p.name+(modelOf(id)?' · '+modelOf(id):''),id)));$('provider').value=cur;renderModelCatalog()}
+const BUILTIN=[...$('model-select').options].map(o=>[o.value,o.textContent.replace(/^⚪ /,'')]);
+let liveModels={};try{const c=JSON.parse(localStorage.getItem('nf_models')||'{}');for(const id in c)if(PROVIDERS[id]&&Array.isArray(c[id]))liveModels[id]=c[id].filter(x=>typeof x==='string')}catch{}
+function saveModels(){try{localStorage.setItem('nf_models',JSON.stringify(liveModels))}catch{}}
+function catalog(){const map=new Map(BUILTIN);const add=(p,m)=>{if(m&&!map.has(p+':'+m))map.set(p+':'+m,PROVIDERS[p].name+': '+m)};
+ const cur=$('provider').value;add(cur,modelOf(cur));for(const id in PROVIDERS){add(id,$(id+'_model').value.trim());(liveModels[id]||[]).forEach(m=>add(id,m))}
+ return [...map].map(([value,label])=>{const i=value.indexOf(':');return {value,label,p:value.slice(0,i),m:value.slice(i+1)}})}
+function matches(list,q){const words=q.toLowerCase().split(/\s+/).filter(Boolean);return list.filter(e=>{const hay=(e.label+' '+e.value+' '+PROVIDERS[e.p].name).toLowerCase();return words.every(w=>hay.includes(w))})}
+function mark(p){return providerHasKeys(p)?'🟢 ':'⚪ '}
+function dots(){if(!PROVIDERS[$('provider').value])$('provider').value='gemini';
+ const sel=$('model-select'),p=$('provider').value,cur=p+':'+modelOf(p),all=catalog(),q=$('model-selector').value.trim();
+ let list=q?matches(all,q):all;if(!list.some(e=>e.value===cur)){const c=all.find(e=>e.value===cur);if(c)list=[c,...list]}
+ sel.replaceChildren(...list.map(e=>new Option(mark(e.p)+e.label,e.value)));sel.value=cur}
 function store(){try{const on=$('remember').checked;if(on)localStorage.setItem('nf',JSON.stringify(Object.fromEntries(FIELDS.map(f=>[f,$(f).value]))));else localStorage.removeItem('nf');KEYS.forEach(k=>on&&$(k).value.trim()?localStorage.setItem(k,$(k).value.trim()):localStorage.removeItem(k));persistKeyVault()}catch{}}
 dots();
 try{
@@ -620,34 +846,64 @@ try{
  $('remember').checked=!!localStorage.getItem('nf');$('github_pat').value=$('token').value;
 }catch{}
 renderKeyLists();dots();
-$('save').onclick=()=>{$('token').value=$('github_pat').value.trim()||$('token').value;store();dots();$('keyinfo').textContent=$('remember').checked?'Settings and active keys saved on this device.':'Applied for this session; keys will not persist after closing.'};
+$('save').onclick=async()=>{$('token').value=$('github_pat').value.trim()||$('token').value;
+ const fresh=[];for(const id of KEY_PROVIDERS){const box=document.querySelector('[data-new-key="'+id+'"]');for(const v of [box.value,$(id+'_api_key').value].map(x=>x.trim()).filter(Boolean)){if(!(keyVault[id]||[]).some(k=>k.value===v)){vaultAdd(id,v);fresh.push([id,v])}}box.value=''}
+ store();renderKeyLists();dots();const msg=$('remember').checked?'✓ Save ho gaya (is phone par).':'✓ Apply ho gaya — sirf is session ke liye. Hamesha ke liye "Is phone par keys yaad rakho" tick karke dobara Save dabao.';
+ $('keyinfo').textContent=msg;const row=$('save').parentElement;inlineNote(row,msg);
+ for(const [id,v] of fresh){try{const n=await loadModels(id,v);inlineNote(row,msg+' '+PROVIDERS[id].name+': '+n+' models load hue.')}catch(e){inlineNote(row,msg+' '+PROVIDERS[id].name+' models load nahi hue: '+e.message,true)}}};
 $('remember').onchange=()=>{store();persistKeyVault()};
 $('github_pat').oninput=()=>{$('token').value=$('github_pat').value;store()};$('token').oninput=()=>{$('github_pat').value=$('token').value;store()};
-Object.keys(PROVIDERS).forEach(id=>$(id+'_model').onchange=dots);KEYS.forEach(k=>$(k).oninput=dots);
-$('provider').onchange=()=>{const id=$('provider').value;store();if(!providerHasKeys(id))alert(PROVIDERS[id].name+' ki API key API Keys tab mein add karein.')};
+Object.keys(PROVIDERS).forEach(id=>$(id+'_model').onchange=()=>{dots();store()});KEYS.forEach(k=>$(k).oninput=dots);
 const NOTCODE=/tts|audio|image|embed|live|veo|imagen|lyria|robotics|computer-use|whisper|dall-e|moderation|ocr|voxtral|imagine/i;
 const GAPI='https://generativelanguage.googleapis.com/v1beta';
 let activeGeminiKey='',activeApiKey='';
 const headersFor=id=>id==='gemini'?{'x-goog-api-key':activeApiKey||activeGeminiKey||keyOf(id),'Content-Type':'application/json'}:{Authorization:'Bearer '+(activeApiKey||keyOf(id)),'Content-Type':'application/json'};
 function providerCandidates(){const selected=$('provider').value,list=[];const add=id=>{const vals=KEY_PROVIDERS.includes(id)?(id==='gemini'?geminiKeys():keysOf(id)):[keyOf(id)].filter(Boolean);vals.forEach((key,i)=>list.push({id,key,label:PROVIDERS[id].name+' key '+(i+1)}))};add(selected);for(const id of ['openrouter','gemini','cohere','groq','grok','mistral','other'])if(id!==selected){if(id==='other'){if(keyOf(id))list.push({id,key:keyOf(id),label:'Custom provider'})}else add(id)}return list}
 async function fetchWithFallback(makeRequest){let last;for(const c of providerCandidates()){activeApiKey=c.key;activeGeminiKey=c.id==='gemini'?c.key:'';try{const r=await makeRequest(c);if(r.ok)return {response:r,provider:c};const body=await r.text();last=Error((c.label||PROVIDERS[c.id].name)+' '+r.status+': '+body.slice(0,240));if(![401,403,408,429,500,502,503,504].includes(r.status))throw last}catch(e){last=e;if(!/429|quota|rate|401|403|500|502|503|504|Failed to fetch/i.test(String(e.message||e)))throw e}}throw last||Error('No active AI provider key configured.')}
-const MODEL_CATALOG=[['gemini','Gemini 2.5 Pro','gemini-2.5-pro'],['gemini','Gemini 2.5 Flash','gemini-2.5-flash'],['gemini','Gemini Flash Latest','gemini-flash-latest'],['openrouter','OpenRouter: Auto Free','openrouter/auto'],['openrouter','OpenRouter: DeepSeek R1','deepseek/deepseek-r1'],['openrouter','OpenRouter: Qwen 2.5 Coder 32B','qwen/qwen-2.5-coder-32b-instruct'],['cohere','Cohere: Command A','command-a-03-2025'],['cohere','Cohere: Command R+','command-r-plus'],['groq','Groq: Llama 3.3 70B','llama-3.3-70b-versatile']];
-function renderModelCatalog(){const dl=$('model-options');if(dl)dl.replaceChildren(...MODEL_CATALOG.map(([p,label,id])=>new Option(label+' · '+p+':'+id)),new Option('Custom Model ID · custom:'))}
-function syncModelSelection(){const raw=$('model-selector').value.trim();if(raw.startsWith('Custom Model ID')){$('custom-model-id').hidden=false;$('custom-model-id').focus();return}const m=raw.match(/·\s*([a-z]+):(.+)$/i);if(m&&PROVIDERS[m[1]]){$('provider').value=m[1];$(m[1]+'_model').value=m[2];dots();$('provider').value=m[1];store()}}
-$('model-selector').addEventListener('change',syncModelSelection);
-$('custom-model-id').addEventListener('change',()=>{const id=$('provider').value;$(id+'_model').value=$('custom-model-id').value.trim();store()});
-document.querySelectorAll('[data-load]').forEach(b=>b.onclick=async()=>{
-  const id=b.dataset.load, gem=id==='gemini';
-  try{
-    const r=await fetch(gem?GAPI+'/models?pageSize=200':urlOf(id)+'/models',{headers:headersFor(id)});
-    const j=await r.json();if(!r.ok)throw Error(j.error?.message||j.error||j.message||r.status);
-    const names=(gem?j.models.filter(m=>m.supportedGenerationMethods?.includes('generateContent')).map(m=>m.name.replace('models/','')):j.data.map(m=>m.id)).filter(n=>!NOTCODE.test(n));
-    $(id+'_list').replaceChildren(...names.map(n=>new Option(n)));
-    if(gem&&(!$('gemini_model').value||NOTCODE.test($('gemini_model').value)))$('gemini_model').value=names.find(n=>n==='gemini-flash-latest')||names.find(n=>/flash/i.test(n))||names[0]||'';
-    dots();$('keyinfo').textContent=PROVIDERS[id].name+': '+names.length+' models mile. Model box khali karke list mein chuno.';
-  }catch(e){$('keyinfo').textContent='Models load nahi hue: '+e.message}
-  $('keyinfo').scrollIntoView({block:'nearest'});
-});
+function pickModel(value){const i=value.indexOf(':'),p=value.slice(0,i),m=value.slice(i+1);if(!PROVIDERS[p]||!m)return;
+ $('provider').value=p;$(p+'_model').value=m;$('model-selector').value='';closeSuggest();dots();store();
+ if(!providerHasKeys(p))inlineNote($('model-select'),PROVIDERS[p].name+' ki key abhi nahi hai — API Keys tab mein add karo.',true);else inlineNote($('model-select'),'✓ Chuna gaya: '+m)}
+let hits=[],hi=0;
+function closeSuggest(){$('model-suggest').hidden=true;$('model-selector').setAttribute('aria-expanded','false')}
+function customHits(q){const m=q.match(/^([a-z]+):(.+)$/i);if(m&&PROVIDERS[m[1].toLowerCase()])return [[m[1].toLowerCase(),m[2].trim()]];
+ if(/\s/.test(q))return [];const ids=[$('provider').value,...(q.includes('/')?['openrouter','groq']:[]),...Object.keys(PROVIDERS).filter(providerHasKeys)];return [...new Set(ids)].map(p=>[p,q])}
+function suggest(){const q=$('model-selector').value.trim(),box=$('model-suggest');dots();if(!q)return closeSuggest();
+ const all=catalog(),found=matches(all,q),rank=e=>(providerHasKeys(e.p)?0:2)+(e.m.toLowerCase()===q.toLowerCase()?-4:0);found.sort((a,b)=>rank(a)-rank(b));
+ hits=found.slice(0,40).map(e=>({value:e.value,title:mark(e.p)+e.label,sub:PROVIDERS[e.p].name}));
+ for(const [p,m] of customHits(q))if(!all.some(e=>e.value===p+':'+m))hits.push({value:p+':'+m,title:'✏️ "'+m+'" use karo',sub:mark(p)+PROVIDERS[p].name+' · custom model ID'});
+ hi=0;box.replaceChildren(...hits.map((h,i)=>{const d=document.createElement('div');d.setAttribute('role','option');d.className=i?'':'on';d.textContent=h.title;const s=document.createElement('small');s.textContent=h.sub;d.append(s);d.onclick=()=>pickModel(h.value);return d}));
+ if(!hits.length){const d=document.createElement('div');d.textContent='Koi model nahi mila.';box.append(d)}
+ box.hidden=false;box.scrollTop=0;$('model-selector').setAttribute('aria-expanded','true')}
+$('model-select').onchange=()=>pickModel($('model-select').value);
+$('model-selector').addEventListener('input',suggest);
+$('model-selector').addEventListener('focus',()=>{if($('model-selector').value.trim())suggest()});
+$('model-selector').addEventListener('keydown',e=>{const rows=[...$('model-suggest').children];
+ if(e.key==='Escape'){closeSuggest();return}
+ if(e.key==='Enter'){e.preventDefault();if(!$('model-suggest').hidden&&hits[hi])pickModel(hits[hi].value);return}
+ if((e.key==='ArrowDown'||e.key==='ArrowUp')&&hits.length){e.preventDefault();rows[hi]?.classList.remove('on');hi=(hi+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;rows[hi].classList.add('on');rows[hi].scrollIntoView({block:'nearest'})}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.model-picker'))closeSuggest()});
+$('model-selector').closest('.model-picker').addEventListener('focusout',e=>{if(e.relatedTarget&&!e.relatedTarget.closest('.model-picker'))closeSuggest()});
+async function getJSON(url,headers){let r;try{r=await fetch(url,{headers,signal:AbortSignal.timeout(20000)})}catch(e){throw Error(e.name==='TimeoutError'?'Server ne 20 second mein jawab nahi diya.':'Network / browser ne request rok di. Internet check karo.')}
+ const j=await r.json().catch(()=>null);if(!r.ok)throw Error(r.status+': '+String(j?.error?.message||j?.message||j?.error||'request fail').slice(0,200));if(!j)throw Error('Server ka jawab samajh nahi aaya.');return j}
+async function listModels(id,key){
+ if(id==='gemini'){let out=[],page='';do{const j=await getJSON(GAPI+'/models?pageSize=1000'+(page?'&pageToken='+encodeURIComponent(page):''),{'x-goog-api-key':key});
+   out.push(...(j.models||[]).filter(m=>m.supportedGenerationMethods?.includes('generateContent')).map(m=>m.name.replace('models/','')));page=j.nextPageToken||''}while(page);return out}
+ const auth=key?{Authorization:'Bearer '+key}:{};
+ if(id==='cohere'){const j=await getJSON('https://api.cohere.com/v1/models?page_size=1000&endpoint=chat',auth);return (j.models||[]).map(m=>m.name)}
+ const j=await getJSON(urlOf(id)+'/models',id==='openrouter'?{}:auth);return (j.data||j.models||[]).map(m=>m.id)}
+async function loadModels(id,onlyKey){
+ let keys=onlyKey?[onlyKey]:[...new Set([document.querySelector('[data-new-key="'+id+'"]')?.value.trim(),$(id+'_api_key')?.value.trim(),...keysOf(id),...(id==='gemini'?geminiKeys():[])].filter(Boolean))];
+ if(!keys.length){if(id!=='openrouter'&&id!=='other')throw Error('Pehle '+PROVIDERS[id].name+' ki API key daalo.');keys=['']}
+ if(id==='other'&&!urlOf(id))throw Error('Pehle Base URL daalo.');
+ let names,last;for(const k of keys){try{names=await listModels(id,k);break}catch(e){last=e}}if(!names)throw last;
+ names=[...new Set(names.filter(n=>n&&!NOTCODE.test(n)))].sort();if(!names.length)throw Error('Is key par koi chat model nahi mila.');
+ liveModels[id]=names;saveModels();fillLists();dots();return names.length}
+function fillLists(){for(const id in liveModels)$(id+'_list')?.replaceChildren(...liveModels[id].map(n=>new Option(n)))}
+fillLists();
+document.querySelectorAll('[data-load]').forEach(b=>b.onclick=async()=>{const id=b.dataset.load,row=b.parentElement;b.disabled=true;inlineNote(row,'Models load ho rahe hain…');
+ try{const n=await loadModels(id);const msg='✓ '+PROVIDERS[id].name+': '+n+' models load hue — Chat tab ke dropdown / search mein chuno.';inlineNote(row,msg);$('keyinfo').textContent=msg}
+ catch(e){inlineNote(row,'Models load nahi hue: '+e.message,true)}
+ b.disabled=false});
 
 /* AI */
 const SYSTEM=`You are the assistant inside NativeForge Studio. Like a general AI chat, you answer any question on any topic, fully and accurately, in the user's own language and script. You also build apps: when the user asks to build or change something, you write 100% pure native Android apps: Kotlin with Jetpack Compose. Never use WebView wrappers, React Native, Flutter, Capacitor or HTML as the app itself.
@@ -785,10 +1041,10 @@ async function generate(q,label){
   if(!model&&pid==='other'&&keyOf('other')){say('Other provider ka model chuno (API Keys tab).','err');return}
   if(pid==='other'&&keyOf('other')&&!urlOf(pid)){say('Other provider ka Base URL daalo.','err');return}
   let ctx='',shown=new Set(),left=[];
-  for(const [p,v] of files){
+  for(const [p,v] of [...files].sort((a,b)=>(b[0]==='preview.html')-(a[0]==='preview.html'))){
     if(typeof v==='string'&&ctx.length+v.length<200000){ctx+=`<<<FILE ${p}>>>\n${v}\n<<<END>>>\n`;shown.add(p)}else left.push(p);
   }
-  const user=(ctx?'Current project files:\n'+ctx:'Project is empty.\n')+(left.length?'Files not shown (do not rewrite): '+left.join(', ')+'\n':'')+'\nRequest: '+q;
+  const user=(ctx?'Current project files:\n'+ctx:'Project is empty.\n')+(left.length?'Files not shown (do not rewrite): '+left.join(', ')+'\n':'')+(isAndroid()?'\nAlso output the full updated preview.html so this change works in the live preview.':[...files.keys()].some(p=>/(^|\/)index\.html$/i.test(p))?'\nThis is an existing WEB project: edit its own web files (HTML/CSS/JS/JSX/TS) so the live preview shows the change. Do not convert it to Android and do not create a separate preview.html.':'')+(window.NFNative?.active&&!label?window.NFNative.aiRules:'')+'\nRequest: '+q;
   const img=label?null:shot;
   say((img?'🖼️ ':'')+(label||q),'me');if(!label)$('prompt').value='';store();busy=true;
   const bubble=say('AI likh raha hai…');
@@ -810,12 +1066,12 @@ async function generate(q,label){
     if(img)setShot(null);
     const got=[...parse(text)], ok=got.filter(([p,f])=>f.done&&(!files.has(p)||shown.has(p)));
     changed=ok.length;
-    if(ok.length){history=new Map(files);$('undo').disabled=false;ok.forEach(([p,f])=>files.set(p,f.body))}
+    if(ok.length){history=new Map(files);$('undo').disabled=false;ok.forEach(([p,f])=>files.set(p,f.body));$('zippush').hidden=false}
     const note=text.split('<<<FILE')[0].trim();
     if(!label&&$('speak').checked)speak(note);
     bubble.textContent=(note||(ok.length?'Ho gaya.':text||'AI se khali jawab aaya.'))+(ok.length?'\n✓ '+ok.map(x=>x[0]).join('\n✓ '):'')+(got.length>ok.length?'\n⚠ Kuch files adhoori ya bina padhi thi, unhe nahi badla.':'')+(/max|length/i.test(finish)?'\n⚠ Jawab limit par kat gaya. Chhota kaam bolo.':'');
   }catch(e){bubble.classList.add('err');bubble.textContent=e.name==='AbortError'?'Roka gaya, files nahi badli.':'Error: '+e.message+(e.message==='Failed to fetch'?'\nInternet check karo. Agar sirf is provider par aaye, to wo app se seedha call rok raha ho sakta hai; OpenRouter se try karo.':'')}
-  $('send').disabled=false;$('send').textContent='↑';$('send').classList.remove('busy');$('send').title='Send message';$('stop').disabled=true;$('stream').textContent='';busy=false;refresh();
+  $('send').disabled=false;$('send').textContent='↑';$('send').classList.remove('busy');$('send').title='Send message';$('stop').disabled=true;$('stream').textContent='';busy=false;refresh();if(changed){mode(false);$('mweb').classList.add('on');$('mreal').classList.remove('on')}
   return changed;
 }
 $('stop').onclick=()=>{abort?.abort();hush();$('talk').checked=false;$('stop').disabled=!busy};
@@ -1921,6 +2177,585 @@ $('lab-run-all').addEventListener('click',async()=>{try{await nfSaveSnapshot()}c
 $('nf-save-snapshot').onclick=async()=>{try{const id=await nfSaveSnapshot();labSetReport('INDEXEDDB SNAPSHOT SAVED',[`Snapshot ${id} stored locally in IndexedDB.`,`Workspace files: ${files.size}`])}catch(e){labSetReport('SNAPSHOT ERROR',[e.message])}};
 $('nf-restore-snapshot').onclick=async()=>{try{const all=await nfListSnapshots();if(!all.length)return alert('No saved snapshots');const chosen=prompt('Snapshot IDs:\n'+all.map(x=>x.id).join('\n')+'\n\nPaste exact ID to restore:');if(chosen)await nfRestoreSnapshot(chosen)}catch(e){labSetReport('RESTORE ERROR',[e.message])}};
 
+</script>
+<script id="nf-native-studio">
+/* ===== Pure Native Studio (additive module) ===== */
+(()=>{
+const A='http://schemas.android.com/apk/res/android';
+let mod='',res='',R={},layouts={},current='',night=false,design=false,stack=[],selected=null,pending=null,active=false;
+const changed=new Set();
+const txt=p=>typeof files.get(p)==='string'?files.get(p):'';
+const parseXml=s=>{const d=new DOMParser().parseFromString(s,'application/xml');return d.getElementsByTagName('parsererror').length?null:d};
+const xmlEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const resEsc=s=>{let o=String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/\n/g,'\\n');if(/^[@?]/.test(o))o='\\'+o;return o.replace(/&/g,'&amp;').replace(/</g,'&lt;')};
+const resUnesc=s=>String(s).replace(/^"([\s\S]*)"$/,'$1').replace(/\\n/g,'\n').replace(/\\(.)/g,'$1');
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const logLine=t=>{$('nfn-log').textContent=(t+'\n'+$('nfn-log').textContent).slice(0,3000)};
+const status=t=>{$('nfn-status').textContent=t};
+
+/* every edit goes through here, so it is undoable, saved and tracked */
+function write(path,content){
+  if(!pending){pending=new Map(files);queueMicrotask(()=>{history=pending;pending=null;$('undo').disabled=false})}
+  files.set(path,content);changed.add(path);$('zippush').hidden=false;
+}
+
+/* ---------- project + resources ---------- */
+function detect(){
+  const m=[...files.keys()].filter(p=>/(^|\/)src\/main\/AndroidManifest\.xml$/.test(p));
+  const man=m.find(p=>/(^|\/)app\/src\/main\//.test(p))||m[0];
+  if(!man)return false;
+  mod=man.replace(/src\/main\/AndroidManifest\.xml$/,'');res=mod+'src/main/res/';return man;
+}
+function loadRes(){
+  R={color:{},string:{},dimen:{},style:{},bool:{},integer:{}};
+  const dirs=night?['values/','values-night/']:['values/'];
+  for(const dir of dirs)for(const p of files.keys()){
+    if(!p.startsWith(res+dir)||!p.endsWith('.xml'))continue;
+    const d=parseXml(txt(p));if(!d){logLine('⚠ XML खराब: '+p);continue}
+    for(const e of d.documentElement.children){
+      const type=e.tagName==='item'?e.getAttribute('type'):e.tagName,n=e.getAttribute('name');
+      if(!R[type]||!n)continue;
+      if(type==='style')R.style[n]={parent:(e.getAttribute('parent')??(n.includes('.')?n.slice(0,n.lastIndexOf('.')):'')).replace(/^@style\//,''),items:Object.fromEntries([...e.children].map(i=>[i.getAttribute('name'),i.textContent.trim()])),path:p};
+      else R[type][n]={v:e.textContent.trim(),path:p};
+    }
+  }
+  layouts={};
+  for(const p of files.keys())if(p.startsWith(res+'layout/')&&p.endsWith('.xml'))layouts[p.slice((res+'layout/').length,-4)]=p;
+}
+function manifest(){
+  const man=detect();if(!man)return null;
+  const d=parseXml(txt(man));if(!d)return null;
+  const app=d.querySelector('application'),ga=(e,n)=>e?.getAttributeNS(A,n)||'';
+  const gradle=txt(mod+'build.gradle.kts')||txt(mod+'build.gradle');
+  const pkg=gradle.match(/namespace\s*=?\s*["']([\w.]+)["']/)?.[1]||d.documentElement.getAttribute('package')||'';
+  const launcher=[...d.querySelectorAll('activity')].find(a=>[...a.querySelectorAll('category')].some(c=>ga(c,'name')==='android.intent.category.LAUNCHER'));
+  return {pkg,theme:ga(app,'theme'),label:ga(app,'label'),launcher:ga(launcher,'name').split('.').pop()};
+}
+const themeItems=name=>{const out={},seen=new Set();let n=(name||'').replace(/^@style\//,''),chain=[];while(n&&R.style[n]&&!seen.has(n)){seen.add(n);chain.push(R.style[n].items);n=R.style[n].parent}chain.reverse().forEach(i=>Object.assign(out,i));out.__base=n;return out};
+let theme={};
+function val(v,depth=0){
+  if(v==null||depth>8)return v;
+  let m=v.match(/^@(color|string|dimen|bool|integer)\/(.+)$/);
+  if(m){const r=R[m[1]][m[2]];if(!r)return m[1]==='string'?v:null;return val(m[1]==='string'?resUnesc(r.v):r.v,depth+1)}
+  m=v.match(/^\?(?:android:)?(?:attr\/)?(.+)$/);
+  if(m)return val(theme[m[1]]||theme['android:'+m[1]],depth+1);
+  const sys={'@android:color/white':'#fff','@android:color/black':'#000','@android:color/transparent':'transparent','@color/transparent':'transparent'};
+  return sys[v]||v;
+}
+function color(v){
+  v=val(v);if(!v)return null;
+  if(v==='transparent')return v;
+  let m=v.match(/^#([0-9a-f]+)$/i);
+  if(!m){if(v.startsWith('@color/')||v.startsWith('@drawable/'))return null;return null}
+  let h=m[1];if(h.length===3||h.length===4)h=[...h].map(c=>c+c).join('');
+  return h.length===8?'#'+h.slice(2)+h.slice(0,2):'#'+h;
+}
+const px=v=>{v=val(v);if(v==null)return null;const n=parseFloat(v);return isNaN(n)?null:n+'px'};
+const num=v=>parseFloat(px(v))||0;
+
+/* ---------- drawables ---------- */
+function findRes(type,name){return [...files.keys()].find(p=>p.startsWith(res+type)&&p.slice(p.lastIndexOf('/')+1).replace(/(\.9)?\.\w+$/,'')===name)}
+function drawable(el,ref,depth=0){
+  if(!ref||depth>4)return;
+  const c=color(ref);if(c){el.style.background=c;return}
+  const m=String(val(ref)).match(/^@(drawable|mipmap)\/(.+)$/);if(!m)return;
+  const p=findRes(m[1],m[2]);if(!p){if(m[1]==='mipmap'){el.textContent='📱';el.style.fontSize='40px'}return}
+  const data=files.get(p);
+  if(/\.(png|webp|jpg|jpeg|gif)$/i.test(p)){el.style.background=`url(${dataUrl(data,MIME[extOf(p)])}) center/contain no-repeat`;return}
+  const d=typeof data==='string'&&parseXml(data);if(d)xmlDrawable(el,d.documentElement,depth);
+}
+function xmlDrawable(el,n,depth){
+  const g=(e,a)=>e?.getAttributeNS(A,a)||null,kid=t=>[...n.children].find(c=>c.tagName===t);
+  if(n.tagName==='shape'){
+    const s=kid('solid'),st=kid('stroke'),co=kid('corners'),gr=kid('gradient'),pd=kid('padding'),sz=kid('size');
+    if(s)el.style.background=color(g(s,'color'))||'';
+    if(gr)el.style.background=`linear-gradient(${90-(+g(gr,'angle')||0)}deg,${[g(gr,'startColor'),g(gr,'centerColor'),g(gr,'endColor')].map(color).filter(Boolean).join(',')})`;
+    if(st)el.style.border=`${px(g(st,'width'))||'1px'} ${g(st,'dashWidth')?'dashed':'solid'} ${color(g(st,'color'))}`;
+    if(co)el.style.borderRadius=['topLeftRadius','topRightRadius','bottomRightRadius','bottomLeftRadius'].map(k=>px(g(co,k)||g(co,'radius'))||'0').join(' ');
+    if(g(n,'shape')==='oval')el.style.borderRadius='50%';
+    if(pd)el.style.padding=['top','right','bottom','left'].map(k=>px(g(pd,k))||'0').join(' ');
+    if(sz&&!el.style.width){el.style.width=px(g(sz,'width'))||'';el.style.height=px(g(sz,'height'))||''}
+  }else if(n.tagName==='vector'){
+    const paths=[...n.querySelectorAll('path')].map(x=>`<path d="${xmlEsc(g(x,'pathData')||'')}" fill="${color(g(x,'fillColor'))||'none'}" stroke="${color(g(x,'strokeColor'))||'none'}" stroke-width="${parseFloat(g(x,'strokeWidth'))||0}"/>`).join('');
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${+g(n,'viewportWidth')||24} ${+g(n,'viewportHeight')||24}">${paths}</svg>`;
+    el.style.background=`url("data:image/svg+xml,${encodeURIComponent(svg)}") center/contain no-repeat`;
+    if(!el.style.width)el.style.minWidth=px(g(n,'width'))||'24px';if(!el.style.height)el.style.minHeight=px(g(n,'height'))||'24px';
+  }else{
+    const items=[...n.children].filter(c=>c.tagName==='item');
+    const it=n.tagName==='selector'?items.find(i=>![...i.attributes].some(a=>/state_/.test(a.name)&&a.value==='true'))||items.at(-1):items.at(-1);
+    if(!it)return;const ref=g(it,'drawable')||g(it,'color');
+    if(ref)drawable(el,ref,depth+1);else if(it.firstElementChild)xmlDrawable(el,it.firstElementChild,depth+1);
+  }
+}
+
+/* ---------- XML text editing (keeps formatting) ---------- */
+function tags(xml){
+  const re=/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<![^>]*>|<\/[^>]*>|<([A-Za-z_][\w.\-:]*)(?:\s+[\w.\-:]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*\/?>/g;
+  const out=[];let m;while((m=re.exec(xml)))if(m[1])out.push({tag:m[1],start:m.index,end:m.index+m[0].length,text:m[0]});
+  return out;
+}
+function setAttr(tagText,name,value){
+  const re=new RegExp(`(\\s+)${reEsc(name)}\\s*=\\s*(?:"[^"]*"|'[^']*')`);
+  if(value==='')return tagText.replace(re,'');
+  if(re.test(tagText))return tagText.replace(re,(m,s)=>`${s}${name}="${xmlEsc(value)}"`);
+  return tagText.replace(/\s*(\/?>)$/,(m,e)=>`\n        ${name}="${xmlEsc(value)}"${e==='/>'?' />':'>'}`);
+}
+function elementRange(xml,list,i){
+  const t=list[i];if(t.text.endsWith('/>'))return [t.start,t.end];
+  const re=new RegExp(`<!--[\\s\\S]*?-->|<${reEsc(t.tag)}(?=[\\s/>])(?:"[^"]*"|'[^']*'|[^>"'])*>|</${reEsc(t.tag)}\\s*>`,'g');re.lastIndex=t.end;
+  let depth=1,m;while((m=re.exec(xml))){if(m[0].startsWith('<!--'))continue;if(m[0][1]==='/'){if(--depth===0)return [t.start,re.lastIndex]}else if(!m[0].endsWith('/>'))depth++}
+  return [t.start,t.end];
+}
+/* set a resource in whichever values file already owns it, else in fallback file */
+function setRes(type,name,raw,fallback){
+  const escaped=type==='string'?resEsc(raw):xmlEsc(raw);
+  const owner=R[type]?.[name]?.path||fallback||res+`values/${type}s.xml`;
+  let x=txt(owner)||'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n';
+  const re=new RegExp(`(<${type}\\s+name="${reEsc(name)}"[^>]*?)(?:/>|>[\\s\\S]*?</${type}>)`);
+  const extra=type==='string'&&/%/.test(raw)?' formatted="false"':'';
+  if(re.test(x))x=x.replace(re,(m,a)=>`${a}${extra&&!a.includes('formatted')?extra:''}>${escaped}</${type}>`);
+  else x=x.replace(/<resources([^>]*?)\/>/,'<resources$1>\n</resources>').replace(/<\/resources>\s*$/,()=>`    <${type} name="${name}"${extra}>${escaped}</${type}>\n</resources>\n`);
+  write(owner,x);R[type][name]={v:escaped,path:owner};
+}
+
+/* ---------- renderer ---------- */
+function render(){
+  if(!active)return;
+  const man=manifest();
+  if(!man){status('Android प्रोजेक्ट नहीं मिला (src/main/AndroidManifest.xml चाहिए)।');$('nfn-body').replaceChildren();return}
+  loadRes();theme=themeItems(man.theme);
+  const names=Object.keys(layouts).sort();
+  $('nfn-layout').replaceChildren(...names.map(n=>new Option(n,n)));
+  if(!layouts[current])current=activityLayout(man.launcher)||(layouts.activity_main?'activity_main':names[0]||'');
+  $('nfn-layout').value=current;
+  const screen=$('nfn-screen'),bar=$('nfn-bar'),body=$('nfn-body');
+  const dark=night&&/DayNight|Dark/i.test(theme.__base+man.theme)||/\.Dark(?!ActionBar)|Theme\.Black|:Theme\.Material$/.test(theme.__base);
+  screen.style.background=color(theme['android:windowBackground'])||color(theme['android:colorBackground'])||(dark?'#121212':'#fff');
+  screen.style.color=color(theme['android:textColorPrimary'])||(dark?'#eee':'#1c1b1f');
+  bar.hidden=/NoActionBar/.test(theme.__base+man.theme)||theme['windowActionBar']==='false';
+  bar.textContent=val(man.label)||'';bar.style.background=color(theme.colorPrimary||theme['android:colorPrimary'])||'#6750a4';bar.style.color=color(theme.colorOnPrimary)||'#fff';
+  screen.classList.toggle('design',design);
+  body.replaceChildren();selected=null;$('nfn-props').hidden=true;$('nfn-none').hidden=false;
+  if(!current){status('res/layout में कोई XML नहीं मिला। Compose / कोड वाला UI यहाँ रेंडर नहीं होता।');return}
+  const el=build(current,0);
+  if(el){body.append(el.el);requestAnimationFrame(()=>solve(body))}
+  status(`✓ ${names.length} layout · package ${man.pkg||'?'} · ${current}.xml`+(changed.size?` · ${changed.size} फ़ाइल बदली`:''));
+  renderColors();scale();
+}
+function scale(){
+  const wrap=$('nfn-wrap'),s=$('nfn-screen'),avail=(wrap.parentElement.clientWidth||372)-12,k=Math.min(1,avail/360);
+  s.style.transform=`scale(${k})`;s.style.marginRight=(360*(k-1))+'px';s.style.marginBottom=(700*(k-1))+'px';
+}
+function build(name,depth){
+  const path=layouts[name];if(!path||depth>5)return null;
+  const d=parseXml(txt(path));if(!d){logLine('⚠ XML parse error: '+path);return null}
+  const all=[d.documentElement,...d.documentElement.getElementsByTagName('*')];
+  let root=d.documentElement;if(root.tagName==='layout')root=[...root.children].find(c=>c.tagName!=='data');
+  return {el:view(root,null,{path,all,depth}),root};
+}
+function attrs(node){
+  const out={},style=node.getAttribute('style');
+  if(style)Object.assign(out,themeItems(style));
+  const tools={};
+  for(const a of node.attributes){
+    if(a.name.startsWith('tools:'))tools[a.localName]=a.value;
+    else if(a.name!=='style')out[a.name]=a.value;
+  }
+  const g=k=>out['android:'+k]??out['app:'+k]??out[k]??null;
+  return {g,tools};
+}
+const GRAV=(g,axis)=>{if(!g)return null;const p=g.split('|');if(p.includes('center'))return 'center';if(axis==='x'){if(p.includes('center_horizontal'))return 'center';if(p.some(s=>s==='end'||s==='right'))return 'end';if(p.some(s=>s==='start'||s==='left'))return 'start'}else{if(p.includes('center_vertical'))return 'center';if(p.includes('bottom'))return 'end';if(p.includes('top'))return 'start'}return null};
+const FLEX={start:'flex-start',center:'center',end:'flex-end'};
+function view(node,parent,ctx){
+  const short=node.tagName.split('.').pop(),{g,tools}=attrs(node);
+  if(node.tagName==='include'){
+    const n=(node.getAttribute('layout')||'').replace('@layout/',''),sub=build(n,ctx.depth+1);
+    const el=sub?.el||document.createElement('div');if(sub)place(el,sub.root,parent,attrs(node).g);return el;
+  }
+  let tag='div';
+  if(/EditText|TextInputEditText|AutoCompleteTextView/.test(short))tag='input';else if(short==='Spinner')tag='select';
+  const el=document.createElement(tag);el.className='av';
+  el.nf={path:ctx.path,index:ctx.all.indexOf(node),node,tag:node.tagName};
+  el.dataset.id=(g('id')||'').replace(/^@\+?id\//,'');
+  const s=el.style,text=val(g('text')??tools.text);
+  const isText=/TextView$|Button$|CheckBox$|Switch|RadioButton$|^Chip$|ToggleButton/.test(short)&&!/ImageButton|FloatingActionButton|RadioGroup|ButtonGroup/.test(short);
+  const containers=/Layout|ScrollView|CardView|RadioGroup|ButtonGroup|ChipGroup|Toolbar|merge|ViewFlipper|ViewAnimator|ViewSwitcher/.test(short);
+  if(isText){
+    s.fontSize=px(g('textSize'))||'14px';s.whiteSpace='pre-wrap';s.display='flex';
+    s.justifyContent=FLEX[GRAV(g('gravity'),'x')||'start'];s.alignItems=FLEX[GRAV(g('gravity'),'y')||'start'];s.textAlign=GRAV(g('gravity'),'x')||'start';
+    const span=document.createElement('span');span.textContent=text||'';
+    if(/CheckBox|Switch|RadioButton/.test(short)){const c=document.createElement('input');c.type=short==='RadioButton'?'radio':'checkbox';c.style.cssText='width:20px;height:20px;margin:0 8px 0 0;flex:none';c.checked=val(g('checked'))==='true';s.alignItems='center';s.minHeight='40px';el.append(c)}
+    el.append(span);el.nfText=span;
+    if(/Button$/.test(short)&&!/RadioButton|ToggleButton/.test(short)){
+      const primary=color(theme.colorPrimary||theme['android:colorPrimary'])||'#6750a4',outlined=/Outlined|TextButton/.test(node.getAttribute('style')||'');
+      s.background=outlined?'transparent':color(g('backgroundTint'))||primary;s.color=outlined?primary:color(theme.colorOnPrimary)||'#fff';
+      s.borderRadius=px(g('cornerRadius'))||'20px';s.justifyContent=s.alignItems='center';s.minHeight='48px';s.padding='8px 20px';s.fontWeight='500';s.cursor='pointer';
+    }
+    if(short==='Chip'){s.border='1px solid #888';s.borderRadius='16px';s.padding='6px 12px'}
+  }else if(tag==='input'){
+    el.value=text||'';el.placeholder=val(g('hint'))||'';el.style.fontSize=px(g('textSize'))||'16px';
+    const it=g('inputType')||'';el.type=/Password/i.test(it)?'password':/number|phone/i.test(it)?'tel':'text';if(design)el.readOnly=true;
+  }else if(tag==='select'){
+    const e=g('entries')?.match(/@array\/(.+)/)?.[1];
+    let items=[];if(e)for(const p of files.keys())if(p.startsWith(res+'values/')){const a=parseXml(txt(p))?.querySelector(`string-array[name="${e}"]`);if(a)items=[...a.children].map(i=>val(i.textContent))}
+    el.replaceChildren(...(items.length?items:['Item 1']).map(x=>new Option(x,x)));
+  }else if(/Image|FloatingActionButton/.test(short)){
+    drawable(el,g('src')||g('srcCompat')||tools.srcCompat||tools.src);
+    if(/FloatingActionButton/.test(short)){s.width=s.height='56px';s.borderRadius='16px';s.backgroundColor=color(g('backgroundTint'))||'#eaddff';if(!s.backgroundImage)el.textContent='＋';s.backgroundSize='24px';s.display='flex';s.alignItems=s.justifyContent='center'}
+    else{s.minWidth=s.minWidth||'24px';s.minHeight=s.minHeight||'24px'}
+  }else if(short==='ProgressBar'||short.endsWith('ProgressIndicator')){
+    el.innerHTML=/Horizontal|Linear/i.test((node.getAttribute('style')||'')+short)?'<progress style="width:100%" max="100" value="'+(+val(g('progress'))||0)+'"></progress>':'<div style="font-size:30px;text-align:center">◌</div>';
+  }else if(/SeekBar|Slider/.test(short)){el.innerHTML='<input type="range" style="width:100%">'}
+  else if(/BottomNavigationView|TabLayout/.test(short)){
+    const m=(g('menu')||'').replace('@menu/',''),p=findRes('menu',m),items=p?[...(parseXml(txt(p))?.getElementsByTagName('item')||[])].map(i=>val(i.getAttributeNS(A,'title'))):[...node.children].map(i=>val(i.getAttributeNS(A,'text')));
+    s.display='flex';s.minHeight='56px';s.background='#8881';for(const t of items){const b=document.createElement('div');b.textContent=t||'•';b.style.cssText='flex:1;text-align:center;padding:18px 2px';el.append(b)}
+  }else if(/RecyclerView|ListView|GridView|ViewPager/.test(short)){
+    const item=(tools.listitem||'').replace('@layout/','');
+    if(layouts[item])for(let i=0;i<(+tools.itemCount||3);i++){const sub=build(item,ctx.depth+1);if(sub){place(sub.el,sub.root,el,attrs(sub.root).g);el.append(sub.el)}}
+    else{el.classList.add('unk');el.textContent=short+' (data runtime में आता है)'}
+    s.display='flex';s.flexDirection='column';
+  }else if(!containers&&short!=='View'&&short!=='Space'){el.classList.add('unk');el.textContent='Custom view: '+short}
+
+  if(containers){
+    let kind='frame';
+    if(/LinearLayout|RadioGroup|ButtonGroup|TextInputLayout|AppBarLayout/.test(short))kind='linear';
+    else if(/ConstraintLayout|MotionLayout/.test(short))kind='constraint';else if(/RelativeLayout/.test(short))kind='relative';
+    else if(/ChipGroup|FlexboxLayout/.test(short))kind='wrap';
+    el.nfKind=kind;
+    if(kind==='linear'){
+      const vert=g('orientation')==='vertical'||/TextInputLayout|AppBarLayout/.test(short)||(short==='RadioGroup'&&g('orientation')!=='horizontal');
+      el.nfVert=vert;s.display='flex';s.flexDirection=vert?'column':'row';s.alignItems='flex-start';
+      const gx=GRAV(g('gravity'),'x'),gy=GRAV(g('gravity'),'y');
+      s.justifyContent=FLEX[(vert?gy:gx)||'start'];s.alignItems=FLEX[(vert?gx:gy)||'start'];
+    }else if(kind==='frame'){s.display='grid';s.gridTemplateColumns='minmax(0,1fr)';s.justifyItems='start';s.alignItems='start';s.alignContent='stretch'}
+    else if(kind==='wrap'){s.display='flex';s.flexWrap='wrap';s.gap='8px'}
+    if(/CardView/.test(short)){s.borderRadius=px(g('cardCornerRadius'))||'12px';s.background=color(g('cardBackgroundColor'))||(night?'#1e1e1e':'#fff');s.boxShadow=`0 ${Math.min(8,num(g('cardElevation'))||2)}px 10px #0003`;if(g('contentPadding'))s.padding=px(g('contentPadding'))}
+    if(/ScrollView/.test(short))s[/Horizontal/.test(short)?'overflowX':'overflowY']='auto';
+    if(/Toolbar/.test(short)){s.minHeight='56px';const t=val(g('title'));if(t){const h=document.createElement('div');h.textContent=t;h.style.cssText='font-size:20px;padding:16px;align-self:center';el.append(h)}}
+    for(const c of node.children){
+      if(/^(requestFocus|data|tag)$/.test(c.tagName)||c.tagName==='ViewStub')continue;
+      if(c.tagName==='merge'){for(const x of c.children){const v=view(x,el,ctx);el.append(v)}continue}
+      const child=view(c,el,ctx);el.append(child);
+    }
+  }
+  /* common attributes */
+  if(g('background'))drawable(el,g('background'));
+  const bt=color(g('backgroundTint'));if(bt&&g('background'))s.backgroundColor=bt;
+  const tc=color(g('textColor'));if(tc)s.color=tc;
+  const style=g('textStyle')||'';if(style.includes('bold'))s.fontWeight='700';if(style.includes('italic'))s.fontStyle='italic';
+  if(val(g('textAllCaps'))==='true')s.textTransform='uppercase';
+  if(g('fontFamily'))s.fontFamily=/serif/.test(g('fontFamily'))&&!/sans/.test(g('fontFamily'))?'serif':/mono/.test(g('fontFamily'))?'monospace':'';
+  if(g('alpha'))s.opacity=val(g('alpha'));if(g('elevation'))s.boxShadow=`0 ${px(g('elevation'))} 8px #0003`;
+  for(const [a,css] of [['padding','padding'],['paddingHorizontal','paddingInline'],['paddingVertical','paddingBlock'],['paddingStart','paddingLeft'],['paddingLeft','paddingLeft'],['paddingEnd','paddingRight'],['paddingRight','paddingRight'],['paddingTop','paddingTop'],['paddingBottom','paddingBottom'],['minWidth','minWidth'],['minHeight','minHeight']]){const v=px(g(a));if(v)s[css]=v}
+  if(g('visibility')==='gone')el.hidden=true;if(g('visibility')==='invisible')s.visibility='hidden';
+  el.nfClick=g('onClick');
+  place(el,node,parent,g);
+  return el;
+}
+function place(el,node,parent,g){
+  const s=el.style,w=val(g('layout_width')),h=val(g('layout_height'));
+  const m=k=>px(g('layout_margin'+k));
+  const all=m(''),mh=m('Horizontal'),mv=m('Vertical');
+  const mg={t:m('Top')||mv||all||'0px',r:m('End')||m('Right')||mh||all||'0px',b:m('Bottom')||mv||all||'0px',l:m('Start')||m('Left')||mh||all||'0px'};
+  s.margin=`${mg.t} ${mg.r} ${mg.b} ${mg.l}`;
+  const match=v=>v==='match_parent'||v==='fill_parent';
+  if(w&&!match(w)&&w!=='wrap_content'&&num(w))s.width=px(w);
+  if(h&&!match(h)&&h!=='wrap_content'&&num(h))s.height=px(h);
+  const fullW=`calc(100% - ${mg.l} - ${mg.r})`,fullH=`calc(100% - ${mg.t} - ${mg.b})`;
+  el.nfLp={w,h,mg,g};
+  const kind=parent?parent.nfKind:'root',lg=g('layout_gravity');
+  if(kind==='linear'){
+    const vert=parent.nfVert,weight=parseFloat(val(g('layout_weight')))||0;
+    if(vert){if(match(w))s.alignSelf='stretch';else if(GRAV(lg,'x'))s.alignSelf=FLEX[GRAV(lg,'x')];if(match(h))s.height=fullH}
+    else{if(match(h))s.alignSelf='stretch';else if(GRAV(lg,'y'))s.alignSelf=FLEX[GRAV(lg,'y')];if(match(w))s.width=fullW}
+    if(weight){s.flexGrow=weight;s.flexShrink=1;if(num(vert?h:w)===0){s.flexBasis='0px';s[vert?'height':'width']='auto'}}
+  }else if(kind==='frame'){
+    s.gridArea='1/1';
+    s.justifySelf=match(w)?'stretch':GRAV(lg,'x')||'start';s.alignSelf=match(h)?'stretch':GRAV(lg,'y')||'start';
+  }else if(kind==='root'){if(match(w)||!w)s.width=fullW;if(match(h))s.height=fullH}
+}
+/* RelativeLayout + ConstraintLayout positioning */
+function solve(body){
+  const boxes=[...body.querySelectorAll('.av')].filter(e=>e.nfKind==='constraint'||e.nfKind==='relative');
+  for(let pass=0;pass<2;pass++)for(const box of boxes.slice().reverse()){
+    const W=box.clientWidth,H=box.clientHeight||body.clientHeight,kids=[...box.children].filter(k=>k.nfLp),byId=Object.fromEntries(kids.filter(k=>k.dataset.id).map(k=>[k.dataset.id,k]));
+    kids.forEach(k=>{k.style.position='absolute';k.nfBox=null});
+    const ref=v=>v==null?null:v==='parent'?'parent':byId[v.replace(/^@\+?id\//,'')]||null;
+    for(let it=0;it<6;it++)for(const k of kids){
+      const {w,h,mg,g}=k.nfLp,M={l:parseFloat(mg.l),r:parseFloat(mg.r),t:parseFloat(mg.t),b:parseFloat(mg.b)};
+      if(/Guideline$/.test(k.nf?.tag||'')){const vert=g('orientation')==='vertical',pc=parseFloat(val(g('layout_constraintGuide_percent'))),b=num(g('layout_constraintGuide_begin')),e=g('layout_constraintGuide_end'),size=vert?W:H,pos=!isNaN(pc)?pc*size:e?size-num(e):b;k.nfBox=vert?{x:pos,y:0,w:0,h:H}:{x:0,y:pos,w:W,h:0};k.style.display='none';continue}
+      const axis=(vert)=>{
+        const size=vert?H:W,dim=vert?h:w,a=vert?'t':'l',z=vert?'b':'r';
+        const edge=(t,end)=>{if(t==='parent')return end?size:0;const b=t?.nfBox;if(!b)return null;return vert?b.y+(end?b.h:0):b.x+(end?b.w:0)};
+        let lo=null,hi=null,center=false;
+        if(box.nfKind==='constraint'){
+          const pairs=vert?[['Top_toTopOf',0],['Top_toBottomOf',1],['Bottom_toBottomOf',1],['Bottom_toTopOf',0]]:[['Start_toStartOf',0],['Start_toEndOf',1],['End_toEndOf',1],['End_toStartOf',0]];
+          const alt=vert?[]:['Left_toLeftOf','Left_toRightOf','Right_toRightOf','Right_toLeftOf'];
+          pairs.forEach(([n,end],i)=>{const r=ref(g('layout_constraint'+n)??(alt[i]?g('layout_constraint'+alt[i]):null));if(!r)return;const p=edge(r,end);if(p==null)return;if(i<2)lo=p+M[a];else hi=p-M[z]});
+          if(vert&&lo==null&&hi==null){const b=ref(g('layout_constraintBaseline_toBaselineOf'));if(b&&b!=='parent'&&b.nfBox)lo=b.nfBox.y}
+        }else{
+          const yes=n=>val(g(n))==='true';
+          if(yes('layout_alignParent'+(vert?'Top':'Start'))||(!vert&&yes('layout_alignParentLeft')))lo=M[a];
+          if(yes('layout_alignParent'+(vert?'Bottom':'End'))||(!vert&&yes('layout_alignParentRight')))hi=size-M[z];
+          const rel=(n,end)=>{const r=ref(g(n));return r?edge(r,end):null};
+          const after=vert?rel('layout_below',1):(rel('layout_toEndOf',1)??rel('layout_toRightOf',1)),before=vert?rel('layout_above',0):(rel('layout_toStartOf',0)??rel('layout_toLeftOf',0));
+          const sLo=vert?rel('layout_alignTop',0):(rel('layout_alignStart',0)??rel('layout_alignLeft',0)),sHi=vert?rel('layout_alignBottom',1):(rel('layout_alignEnd',1)??rel('layout_alignRight',1));
+          if(after!=null)lo=after+M[a];if(sLo!=null)lo=sLo+M[a];if(before!=null)hi=before-M[z];if(sHi!=null)hi=sHi-M[z];
+          center=yes('layout_centerInParent')||yes('layout_center'+(vert?'Vertical':'Horizontal'));
+        }
+        const el=k.style,key=vert?'height':'width';
+        const zero=box.nfKind==='constraint'&&num(dim)===0&&dim!=='wrap_content';
+        if(dim==='match_parent'){el[key]=(size-M[a]-M[z])+'px';return M[a]}
+        if(lo!=null&&hi!=null&&(zero||box.nfKind==='relative'))el[key]=Math.max(0,hi-lo)+'px';
+        const got=vert?k.offsetHeight:k.offsetWidth;
+        if(lo!=null&&hi!=null){const bias=parseFloat(val(g('layout_constraint'+(vert?'Vertical':'Horizontal')+'_bias')));return lo+(hi-lo-got)*(isNaN(bias)?.5:bias)}
+        if(lo!=null)return lo;if(hi!=null)return hi-got;if(center)return (size-got)/2;return M[a];
+      };
+      const x=axis(false);k.style.left=(x-M.l)+'px';const y=axis(true);k.style.top=(y-M.t)+'px';
+      k.nfBox={x,y,w:k.offsetWidth,h:k.offsetHeight};
+    }
+    const lp=box.nfLp;
+    if(lp&&(lp.h==='wrap_content'))box.style.height=Math.max(0,...kids.filter(k=>k.nfBox&&k.style.display!=='none').map(k=>k.nfBox.y+k.nfBox.h))+'px';
+  }
+}
+
+/* ---------- run mode: a small, honest interpreter of click handlers ---------- */
+const sources=()=>[...files.keys()].filter(p=>p.startsWith(mod+'src/main/')&&/\.(kt|java)$/.test(p));
+const camel=n=>n.replace(/(^|_)([a-z0-9])/g,(m,a,c)=>c.toUpperCase());
+const lowerCamel=n=>{const c=camel(n);return c?c[0].toLowerCase()+c.slice(1):c};
+function activitySource(layout){return sources().map(txt).find(t=>t.includes('R.layout.'+layout)&&new RegExp(`R\\.layout\\.${layout}\\b`).test(t)||new RegExp(`\\b${camel(layout)}Binding\\.inflate`).test(t))||''}
+function activityLayout(cls){if(!cls)return null;const p=sources().find(p=>p.replace(/.*\//,'').replace(/\.\w+$/,'')===cls);const t=p?txt(p):'';const a=t.match(/R\.layout\.(\w+)/)?.[1];if(a&&layouts[a])return a;const b=t.match(/\b(\w+)Binding\.inflate/)?.[1];return b?Object.keys(layouts).find(n=>camel(n)===b):null}
+function block(src,from){const open=src.indexOf('{',from);if(open<0||open-from>80){return src.slice(from,src.indexOf('\n',from)+1||undefined)}let d=0;for(let i=open;i<src.length;i++){if(src[i]==='{')d++;else if(src[i]==='}'&&!--d)return src.slice(open,i+1)}return ''}
+function handlers(src,id,onClick){
+  if(onClick){const m=new RegExp(`(?:fun\\s+${reEsc(onClick)}|void\\s+${reEsc(onClick)})\\s*\\(`).exec(src);return m?block(src,m.index+m[0].length):''}
+  if(!id)return '';
+  const names=new Set([id,lowerCamel(id),'binding.'+lowerCamel(id)]);
+  for(const m of src.matchAll(new RegExp(`(\\w+)\\s*(?::\\s*[\\w.<>?]+\\s*)?=\\s*(?:\\([\\w.]+\\)\\s*)?findViewById(?:<[^>]+>)?\\(\\s*R\\.id\\.${reEsc(id)}\\s*\\)`,'g')))names.add(m[1]);
+  const targets=[...names].map(n=>`(?<![\\w.])${reEsc(n)}`).concat(`findViewById(?:<[^>]+>)?\\(\\s*R\\.id\\.${reEsc(id)}\\s*\\)\\)?`);
+  const m=new RegExp(`(?:${targets.join('|')})\\s*\\??\\.\\s*setOnClickListener`).exec(src);
+  return m?block(src,m.index+m[0].length):'';
+}
+function toast(t){const e=$('nfn-toast');e.textContent=t;e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,2000)}
+function click(el){
+  const src=activitySource(current);
+  let v=el;while(v&&v!==$('nfn-body')){
+    const code=v.nf&&handlers(src,v.dataset.id,v.nfClick);
+    if(code){run(code);return}
+    v=v.parentElement;
+  }
+  if(el.closest('.av'))logLine('कोई पहचाना हुआ click handler नहीं: '+(el.closest('.av').dataset.id||el.closest('.av').nf?.tag));
+}
+function run(code){
+  code=code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm,'');
+  if(/\b(if|when|switch|for|while)\b\s*\(/.test(code))logLine('ℹ इस handler में condition/loop है; सिम्युलेटर उन्हें जाँचता नहीं।');
+  const str=(lit,id)=>lit!=null?lit:val('@string/'+id);
+  const re=/Toast\.makeText\s*\([^,]+,\s*(?:"((?:[^"\\]|\\.)*)"|(?:getString\s*\(\s*)?R\.string\.(\w+))|Intent\s*\([^,)]+,\s*(\w+)(?:::class\.java|\.class)|(?:binding\.)?(\w+)(?:\.text\s*=\s*|\.setText\s*\(\s*)(?:"((?:[^"\\]|\\.)*)"|(?:getString\s*\(\s*)?R\.string\.(\w+))|(?:binding\.)?(\w+)(?:\.visibility\s*=\s*|\.setVisibility\s*\(\s*)View\.(GONE|VISIBLE|INVISIBLE)|\b(finish|onBackPressed)\s*\(\)/g;
+  let m,did=0;const find=n=>[...$('nfn-body').querySelectorAll('.av')].find(e=>e.dataset.id===n||lowerCamel(e.dataset.id||'')===n);
+  while((m=re.exec(code))){
+    did++;
+    if(m[1]!=null||m[2])toast(str(m[1],m[2]));
+    else if(m[3]){const l=activityLayout(m[3]);if(l){stack.push(current);current=l;logLine('→ '+m[3]);render();return}logLine(m[3]+' का layout नहीं मिला (Compose या कोड UI हो सकता है)')}
+    else if(m[4]){const e=find(m[4]);if(e){const t=str(m[5],m[6]);if(e.nfText)e.nfText.textContent=t;else e.value=t}}
+    else if(m[7]){const e=find(m[7]);if(e){e.hidden=m[8]==='GONE';e.style.visibility=m[8]==='INVISIBLE'?'hidden':''}}
+    else back();
+  }
+  if(!did)logLine('Handler मिला, पर इसका logic सिर्फ़ असली APK में चलेगा।');
+}
+function back(){if(stack.length){current=stack.pop();render()}else logLine('पहली स्क्रीन पर हैं।')}
+
+/* ---------- design inspector ---------- */
+const FIELDS_=[['android:id','ID'],['android:text','Text'],['android:hint','Hint'],['android:textColor','Text color'],['android:textSize','Text size (sp)'],['android:background','Background'],['app:backgroundTint','Background tint'],['android:layout_width','Width'],['android:layout_height','Height'],['android:padding','Padding'],['android:layout_margin','Margin'],['android:gravity','Gravity'],['android:visibility','Visibility'],['app:cornerRadius','Corner radius']];
+function select(el){
+  $('nfn-body').querySelector('.sel')?.classList.remove('sel');
+  el.classList.add('sel');selected=el.nf;
+  const t=tags(txt(selected.path))[selected.index];if(!t)return;
+  $('nfn-where').textContent=`<${selected.tag}> · ${selected.path}`;
+  $('nfn-none').hidden=true;$('nfn-props').hidden=false;
+  $('nfn-fields').replaceChildren(...FIELDS_.flatMap(([name,label])=>{
+    const raw=selected.node.getAttribute(name)||'',ref=raw.match(/^@(string|color|dimen)\/(.+)$/),r=ref&&R[ref[1]][ref[2]];
+    const l=document.createElement('label');l.textContent=label+(r?` — ${raw} (shared resource)`:'');
+    const i=document.createElement('input');i.dataset.attr=name;i.value=r?(ref[1]==='string'?resUnesc(r.v):r.v):raw;i.dataset.was=i.value;i.autocapitalize='off';
+    return [l,i];
+  }));
+}
+function apply(){
+  if(!selected)return;
+  const path=selected.path,edits=[];
+  for(const i of $('nfn-fields').querySelectorAll('input')){
+    if(i.value===i.dataset.was)continue;
+    const name=i.dataset.attr,raw=selected.node.getAttribute(name)||'',ref=raw.match(/^@(string|color|dimen)\/(.+)$/);
+    let v=i.value.trim();
+    if(name==='android:text'||name==='android:hint')v=i.value;
+    if(ref&&R[ref[1]][ref[2]]&&v&&!v.startsWith('@')){setRes(ref[1],ref[2],v);continue}
+    if(name==='android:textSize'&&/^[\d.]+$/.test(v))v+='sp';
+    else if(/padding|margin|Radius|layout_(width|height)/.test(name)&&/^[\d.]+$/.test(v))v+='dp';
+    else if(name==='android:id'&&v&&!v.startsWith('@'))v='@+id/'+v.replace(/\W/g,'_');
+    else if((name==='android:text'||name==='android:hint')&&/^[@?]/.test(v)&&!/^@string\//.test(v))v='\\'+v;
+    edits.push([name,v]);
+  }
+  const an=$('nfn-an').value.trim();
+  if(an){if(!/^(android:|app:|tools:)?[A-Za-z_]\w*$/.test(an))return alert('Attribute नाम गलत है');edits.push([an,$('nfn-av').value])}
+  if(edits.length){
+    let xml=txt(path);const t=tags(xml)[selected.index];let tag=t.text;
+    for(const [n,v] of edits)tag=setAttr(tag,n,v);
+    xml=xml.slice(0,t.start)+tag+xml.slice(t.end);
+    if(edits.some(([n,v])=>n.startsWith('app:')&&v!=='')&&!/xmlns:app=/.test(xml))xml=xml.replace(/xmlns:android="[^"]*"/,m=>m+'\n    xmlns:app="http://schemas.android.com/apk/res-auto"');
+    if(!parseXml(xml))return alert('इस value से XML टूट जाएगा, save नहीं किया।');
+    write(path,xml);
+  }
+  $('nfn-an').value=$('nfn-av').value='';
+  const idx=selected.index;refresh();render();
+  const again=[...$('nfn-body').querySelectorAll('.av')].find(e=>e.nf?.path===path&&e.nf.index===idx);if(again)select(again);
+  logLine('✓ Save: '+path);
+}
+function remove(){
+  if(!selected||selected.index===0)return alert('Root view नहीं हटा सकते');
+  if(!confirm(`<${selected.tag}> हटाएँ? Code में इसकी R.id इस्तेमाल हो तो build fail होगा।`))return;
+  const xml=txt(selected.path),[a,b]=elementRange(xml,tags(xml),selected.index);
+  write(selected.path,xml.slice(0,a).replace(/[ \t]*$/,'')+xml.slice(b));refresh();render();
+}
+function add(){
+  if(!selected)return;
+  const xml=txt(selected.path),list=tags(xml),t=list[selected.index],tag=$('nfn-newtag').value;
+  const isGroup=/Layout$|ScrollView$|CardView$|Group$/.test(selected.tag)&&!t.text.endsWith('/>')&&!/ScrollView$/.test(selected.tag);
+  if(selected.index===0&&!isGroup)return alert('किसी layout या view को चुनें');
+  const n=`    <${tag}\n        android:id="@+id/${tag.toLowerCase()}_${Date.now()%100000}"\n        android:layout_width="wrap_content"\n        android:layout_height="wrap_content"${/TextView|Button|Switch/.test(tag)?`\n        android:text="New ${tag}"`:''}${tag==='EditText'?'\n        android:hint="Type here"':''} />\n`;
+  const [,end]=elementRange(xml,list,selected.index);
+  const at=isGroup?xml.lastIndexOf('</',end-1):end;
+  write(selected.path,xml.slice(0,at)+'\n'+n+xml.slice(at));refresh();render();
+}
+
+/* ---------- theme colors ---------- */
+function renderColors(){
+  $('nfn-colors').replaceChildren(...Object.entries(R.color).filter(([,c])=>c.path.startsWith(res+'values/')&&/^#/.test(c.v)).map(([n,c])=>{
+    const l=document.createElement('label');l.textContent=n+' '+c.v;const i=document.createElement('input');i.type='color';i.dataset.name=n;
+    i.value=(color(c.v)||'#000000').slice(0,7);i.dataset.was=i.value;l.append(i);return l;
+  }));
+}
+
+/* ---------- model + settings ---------- */
+const KEYSET=[['nf_ai_provider','nfn-provider'],['nf_ai_model','nfn-model'],['nf_ai_temperature','nfn-temp'],['nf_ai_max_tokens','nfn-max'],['nf_ai_system_prompt','nfn-sys']];
+const MODEL_RE=/(["'>])((?:models\/)?(?:gemini|gpt|claude|llama|command|mistral|codestral|grok|deepseek|qwen|openai|meta-llama|anthropic|google)[-\/][\w.:\/-]*\d[\w.:\/-]*|(?:models\/)?gemini-[\w.-]+)(?=["'<])/gi;
+function literals(){
+  const out=[];for(const p of files.keys()){
+    if(!p.startsWith(mod)||!/\.(kt|java|xml|json|gradle|kts|properties)$/.test(p)||/nf_config\.xml$/.test(p))continue;
+    const found=[...new Set([...txt(p).matchAll(MODEL_RE)].map(m=>m[2]))];for(const f of found)out.push({p,f});
+  }return out;
+}
+function loadSettings(){
+  let fromFile=false;
+  for(const [k,id] of KEYSET){const r=R.string?.[k];if(r){$(id).value=resUnesc(r.v);fromFile=true}}
+  if(!fromFile){const p=$('provider').value;$('nfn-provider').value=p;$('nfn-model').value=modelOf(p)}
+  $('nfn-extra').value=Object.entries(R.string||{}).filter(([k,r])=>r.path===res+'values/nf_config.xml'&&!KEYSET.some(x=>x[0]===k)).map(([k,r])=>k.replace(/^nf_/,'')+'='+resUnesc(r.v)).join('\n');
+  $('nfn-literals').replaceChildren();
+  const list=literals();if(!list.length)return;
+  const h=document.createElement('label');h.textContent='Code में सीधे लिखे model नाम — जिन्हें नए Model ID से बदलना है, टिक करें (provider वही होना चाहिए):';$('nfn-literals').append(h);
+  for(const x of list){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.style.width='auto';c.nf=x;l.append(c,' '+x.f+' — '+x.p);$('nfn-literals').append(l)}
+}
+function helper(pkg){
+  if(!pkg)return null;
+  const gradle=txt(mod+'build.gradle.kts')||txt(mod+'build.gradle'),dir=mod+'src/main/java/'+pkg.replace(/\./g,'/')+'/';
+  const existing=sources().find(p=>/\/NfConfig\.(kt|java)$/.test(p));if(existing)return existing;
+  const kotlin=/kotlin/i.test(gradle)&&sources().some(p=>p.endsWith('.kt'));
+  const path=dir+(kotlin?'NfConfig.kt':'NfConfig.java');
+  write(path,kotlin?`package ${pkg}
+
+import android.content.Context
+
+/** Settings saved by NativeForge (res/values/nf_config.xml). */
+object NfConfig {
+    fun provider(c: Context): String = c.getString(R.string.nf_ai_provider)
+    fun model(c: Context): String = c.getString(R.string.nf_ai_model)
+    fun temperature(c: Context): Float = c.getString(R.string.nf_ai_temperature).toFloatOrNull() ?: 0.7f
+    fun maxTokens(c: Context): Int = c.getString(R.string.nf_ai_max_tokens).toIntOrNull() ?: 2048
+    fun systemPrompt(c: Context): String = c.getString(R.string.nf_ai_system_prompt)
+}
+`:`package ${pkg};
+
+import android.content.Context;
+
+/** Settings saved by NativeForge (res/values/nf_config.xml). */
+public final class NfConfig {
+    private NfConfig() {}
+    public static String provider(Context c) { return c.getString(R.string.nf_ai_provider); }
+    public static String model(Context c) { return c.getString(R.string.nf_ai_model); }
+    public static float temperature(Context c) { try { return Float.parseFloat(c.getString(R.string.nf_ai_temperature)); } catch (NumberFormatException e) { return 0.7f; } }
+    public static int maxTokens(Context c) { try { return Integer.parseInt(c.getString(R.string.nf_ai_max_tokens)); } catch (NumberFormatException e) { return 2048; } }
+    public static String systemPrompt(Context c) { return c.getString(R.string.nf_ai_system_prompt); }
+}
+`);
+  return path;
+}
+function saveSettings(){
+  const man=manifest();if(!man)return alert('पहले Android प्रोजेक्ट डालें');
+  loadRes();
+  const model=$('nfn-model').value.trim(),temp=$('nfn-temp').value.trim(),max=$('nfn-max').value.trim();
+  if(!/^[\w.:\/~-]+$/.test(model))return alert('Model ID सही भरें');
+  if(isNaN(+temp)||!/^\d+$/.test(max))return alert('Temperature / Max tokens संख्या होनी चाहिए');
+  const file=res+'values/nf_config.xml';
+  for(const [k,id] of KEYSET)setRes('string',k,$(id).value,file);
+  for(const line of $('nfn-extra').value.split('\n')){
+    const m=line.match(/^\s*([A-Za-z]\w*)\s*=(.*)$/);if(!m)continue;
+    if(/key|secret|token$|password/i.test(m[1])){logLine('⚠ Secret जैसा नाम छोड़ा: '+m[1]);continue}
+    setRes('string','nf_'+m[1].toLowerCase(),m[2].trim(),file);
+  }
+  for(const c of $('nfn-literals').querySelectorAll('input:checked')){
+    const {p,f}=c.nf,next=f.startsWith('models/')&&!model.startsWith('models/')?'models/'+model:model;
+    write(p,txt(p).replace(new RegExp(`(["'>])${reEsc(f)}(?=["'<])`,'g'),(m,q)=>q+next));
+  }
+  const h=helper(man.pkg);
+  refresh();render();loadSettings();verify();
+  logLine('✓ Settings save: '+file+(h?' + '+h:''));
+}
+
+/* ---------- verify ---------- */
+function verify(){
+  if(!manifest())return $('nfn-report').textContent='Android प्रोजेक्ट नहीं मिला।';
+  loadRes();const out=[],code=sources().filter(p=>!/NfConfig\./.test(p)).map(txt).join('\n');
+  for(const [k] of KEYSET){
+    const r=R.string[k];if(!r){out.push('✗ '+k+' save नहीं है');continue}
+    const fn={nf_ai_provider:'provider',nf_ai_model:'model',nf_ai_temperature:'temperature',nf_ai_max_tokens:'maxTokens',nf_ai_system_prompt:'systemPrompt'}[k];
+    const used=new RegExp(`R\\.string\\.${k}\\b|NfConfig\\.${fn}\\b`).test(code);
+    out.push(`✓ ${k} = ${resUnesc(r.v).slice(0,50)}\n   ${used?'✓ app का code इसे पढ़ता है':'⚠ app का code इसे अभी नहीं पढ़ता — APK के व्यवहार पर असर नहीं होगा'}`);
+  }
+  const hard=literals();if(hard.length)out.push('⚠ Code में सीधे लिखे model: '+hard.map(x=>x.f+' ('+x.p.split('/').pop()+')').join(', '));
+  let bad=0;for(const p of files.keys()){
+    if(!p.startsWith(res)||!p.endsWith('.xml'))continue;
+    if(!parseXml(txt(p))){out.push('✗ XML खराब: '+p);bad++;continue}
+    if(/\/(layout|values)[^/]*\//.test(p))for(const m of txt(p).matchAll(/"@(string|color|dimen)\/([\w.]+)"/g))if(!R[m[1]][m[2]]){out.push(`✗ ${p.split('/').pop()}: ${m[1]}/${m[2]} नहीं मिला`);bad++}
+  }
+  out.push(bad?'✗ पहले ऊपर की गलतियाँ ठीक करें':'✓ Resource XML ठीक लग रही हैं (पूरी जाँच सिर्फ़ Gradle build करता है)');
+  out.push(changed.size?'इस session में Studio से बदली फ़ाइलें:\n'+[...changed].join('\n'):'इस session में Studio से कोई फ़ाइल नहीं बदली।');
+  $('nfn-report').textContent=out.join('\n');
+}
+
+/* ---------- wiring ---------- */
+function open(){active=true;stack=[];current='';render();if(manifest())loadSettings()}
+let t=null;const schedule=()=>{if(!active)return;clearTimeout(t);t=setTimeout(render,250)};
+const _refresh=refresh;refresh=function(sel){_refresh(sel);schedule()};
+$('code').addEventListener('input',schedule);
+$('zip').addEventListener('change',()=>{changed.clear();setTimeout(()=>{if(manifest())open()},1200)});
+$('nfn-open').onclick=open;
+$('nfn-zip').onclick=()=>$('dl').click();
+$('nfn-layout').onchange=()=>{active=true;stack=[];current=$('nfn-layout').value;render()};
+const setMode=d=>{design=d;$('nfn-design').classList.toggle('on',d);$('nfn-run').classList.toggle('on',!d);render()};
+$('nfn-run').onclick=()=>setMode(false);$('nfn-design').onclick=()=>setMode(true);
+$('nfn-back').onclick=back;
+$('nfn-night').onclick=()=>{night=!night;$('nfn-night').classList.toggle('on',night);render()};
+$('nfn-body').addEventListener('click',e=>{
+  if(design){e.preventDefault();e.stopPropagation();const v=e.target.closest('.av');if(v?.nf)select(v)}else click(e.target);
+},true);
+$('nfn-apply').onclick=apply;$('nfn-del').onclick=remove;$('nfn-add').onclick=add;
+$('nfn-src').onclick=()=>{if(!selected)return;const p=selected.path;document.querySelector('nav button[data-tab="files"]').click();$('pick').value=p;$('pick').onchange();$('code').scrollIntoView({block:'center'})};
+$('nfn-colorsave').onclick=()=>{let n=0;for(const i of $('nfn-colors').querySelectorAll('input'))if(i.value!==i.dataset.was){const old=R.color[i.dataset.name].v;setRes('color',i.dataset.name,(old.length===9?old.slice(0,3):'#')+i.value.slice(1));n++}if(n){refresh();render();logLine('✓ '+n+' color save')}};
+$('nfn-msave').onclick=saveSettings;$('nfn-verify').onclick=verify;
+addEventListener('resize',()=>{if(active)scale()});
+const jump=document.createElement('button');jump.type='button';jump.textContent='🧩 Pure Native';jump.onclick=()=>{open();$('nfn').scrollIntoView({behavior:'smooth'})};
+$('mweb').parentElement.append(jump);
+
+window.NFNative={get active(){return active},open,verify,
+  aiRules:'\nPURE NATIVE STUDIO MODE: make the change in the real native files (res/layout XML, res/values resources, Kotlin/Java, Gradle). Keep the existing UI toolkit (XML Views stay XML Views; do not migrate to Compose). Put user-visible strings, colors and settings in res/values; AI model settings live in res/values/nf_config.xml. A change that exists only in preview.html does not count.'};
+})();
 </script>
 </body>
 </html>
